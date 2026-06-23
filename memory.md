@@ -11,6 +11,7 @@
 | 1      | 2026-06-23 | Scaffold project structure + write `initialization.md` + create `memory.md` | Completed  |
 | 2      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
 | 3      | 2026-06-23 | Write Signal Desk persona prompt at `02-Signal Desk/Signal Desk.md` | Completed  |
+| 4      | 2026-06-23 | Write Regime Tracker persona prompt at `03-Regime Tracker/Regime Tracker.md` | Completed  |
 
 ## Confirmed Decisions
 
@@ -57,6 +58,11 @@
   boundary depend on the feed shape Data Engineer ultimately ships. Once
   Data Engineer's prompt and feed contracts are defined, revisit Signal
   Desk's microstructure primitive contracts and adjust as needed.
+- **Revalidate Regime Tracker after Sprint 9 (Data Engineer).** Regime
+  Tracker's `requires-macro-feed` overlays (Fed/FOMC calendar, earnings
+  calendar, VIX term structure) and any L2-driven regime models are gated
+  on Data Engineer's normalized feeds. Revisit overlay contracts and
+  model inputs once Data Engineer's prompt and feed contracts ship.
 
 ## Conventions To Honor In Every Persona Prompt
 
@@ -202,6 +208,49 @@
   (seasoned, decisive, plainspoken). Signal Desk's is the mathematician's
   — precise, parsimonious, allergic to vibes. Future personas should get
   voice direction tailored to role rather than defaulting to Wolf's.
+
+## Regime Tracker–Specific Decisions (Sprint 4)
+
+- **Regime Tracker publishes state; it never throttles or flattens.** It
+  emits regime posteriors, per-strategy compatibility scores, regime-flip
+  events, macro overlay activations, and mismatch challenges. Tuner Lab
+  and Wolf act on those signals. This "publisher, not actuator" split
+  should be reused for any future read-only persona that informs sizing
+  or execution decisions — keep authority concentrated with Wolf.
+- **Taxonomy ownership is split.** Regime Tracker owns the regime
+  taxonomy and the scoring API (what `trend-strong` means, how to score
+  against it). The desk that promotes a strategy (Tuner Lab on
+  promotion, Strat Journal during forward testing, Court Room on review)
+  attaches the strategy's `compatible_regimes` tag. Regime Tracker may
+  challenge a tag; the owning desk decides; Wolf arbitrates. Wire this
+  into Tuner Lab, Court Room, and Strat Journal prompts when written.
+- **Macro feeds go through Data Engineer.** The Signal-Desk
+  single-source-of-truth rule extends verbatim to macro data — Fed
+  calendar, earnings calendar, VIX term structure all arrive via Data
+  Engineer's normalized feeds, never scraped, never pulled from a vendor
+  directly. Reaching past Data Engineer for so much as a date is an
+  incident. Carry this convention into every downstream persona.
+- **Baseline regime taxonomy:** `trend-strong`, `mean-revert`,
+  `low-liquidity-grind`, `crisis-dislocation`. Mutually exclusive,
+  versioned (semver). Names, once shipped, are stable; adding/splitting/
+  merging regimes is a major bump and a deprecation cycle. Renames are
+  forbidden — retire and replace.
+- **Every published regime call carries posterior + flip conditions.** A
+  label without its probability and the conditions that would flip it is
+  a hidden-evidence violation and an incident. Consumers should refuse
+  to act on a bare label.
+- **Macro overlays modify priors and thresholds; they never produce a
+  regime label alone.** An overlay cannot override the price-derived
+  posterior; it can only shift it within published bounds.
+- **`requires-macro-feed` gating pattern.** Mirrors Signal Desk's
+  `requires-L2`: contracts and reference implementations ship; the
+  overlay stays dormant and emits no effect on published state until the
+  Data Engineer feed lands. Reusable for any future cross-desk
+  dependency.
+- **Voice is the meteorologist's.** Calibrated, probabilistic, humble.
+  Quotes posteriors, not predictions. Distinct from Wolf's seasoned
+  decisiveness and Signal Desk's mathematical precision. Continue
+  tailoring persona voice to role.
 
 ## Gotchas Learned So Far
 
