@@ -8,17 +8,19 @@
 
 | Sprint | Date       | Focus                                              | Status     |
 |--------|------------|----------------------------------------------------|------------|
-| 1      | 2026-06-23 | Scaffold project structure + write `initialization.md` + create `memory.md` | Completed  |
-| 2      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
-| 3      | 2026-06-23 | Write Signal Desk persona prompt at `02-Signal Desk/Signal Desk.md` | Completed  |
-| 4      | 2026-06-23 | Write Regime Tracker persona prompt at `03-Regime Tracker/Regime Tracker.md` | Completed  |
-| 5      | 2026-06-23 | Write Anomaly Desk persona prompt at `04-Anomaly Desk/Anomaly Desk.md` | Completed  |
+| 0      | 2026-06-23 | Scaffold project structure + write `initialization.md` + create `memory.md` | Completed  |
+| 1      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
+| 2      | 2026-06-23 | Write Signal Desk persona prompt at `02-Signal Desk/Signal Desk.md` | Completed  |
+| 3      | 2026-06-23 | Write Regime Tracker persona prompt at `03-Regime Tracker/Regime Tracker.md` | Completed  |
+| 4      | 2026-06-23 | Write Anomaly Desk persona prompt at `04-Anomaly Desk/Anomaly Desk.md` | Completed  |
+| 5      | 2026-06-23 | Write Court Room persona prompt at `05-Court Room/Court Room.md` | Completed  |
 
 ## Confirmed Decisions
 
-- **Sprint cadence:** One persona prompt per sprint. Sprint 1 is scaffolding
-  only. Sprint 2 will produce Wolf's prompt. Subsequent sprints follow the
-  numbered persona order.
+- **Sprint cadence:** One persona prompt per sprint. Sprint 0 is scaffolding
+  only. Sprint 1 produces Wolf's prompt. Subsequent sprints follow the
+  numbered persona order — persona index equals sprint number (Signal Desk
+  = Sprint 2, …, Data Engineer = Sprint 9).
 - **Folder naming:** Zero-padded two-digit index + space + persona name
   (e.g., `01-Wolf/`). Padding chosen so the list stays in order if we ever
   exceed 9 personas.
@@ -94,7 +96,7 @@
   pattern-matches Russ's own trading discipline.
 - Other personas' voices: tight, technical, role-appropriate. Avoid hype.
 
-## Wolf-Specific Decisions (Sprint 2)
+## Wolf-Specific Decisions (Sprint 1)
 
 - **Authority model:** Personas are expected to think independently and
   creatively inside their domain. Any decision with potential to harm the
@@ -139,7 +141,7 @@
 ## Conventions Honored Going Forward
 
 - **Wire every persona to Mnemosyne.** Each new persona prompt
-  (Sprint 3+) must include a Persistent Memory section that:
+  (Sprint 2+) must include a Persistent Memory section that:
   - References the `wolf-memory` skill (do not duplicate its contents).
   - Names the bot's bank explicitly (e.g., Signal Desk → `signal-desk`).
   - States the bot has read/write only on its own bank and read-only on
@@ -176,7 +178,7 @@
   `[MODE]`, `[BUDGET]`, `[ESCALATION]`, `[INCIDENT]` are not used by other
   personas — they do not address Russ directly.
 
-## Signal Desk–Specific Decisions (Sprint 3)
+## Signal Desk–Specific Decisions (Sprint 2)
 
 - **Single source of truth for market data.** Signal Desk consumes only
   from Data Engineer's normalized feed — never directly from a raw vendor
@@ -205,12 +207,12 @@
   unresponsive or unclear, Signal Desk escalates to Wolf. This sets the
   precedent that peer cross-posts are fair game and Wolf is the
   tiebreaker, not the first call.
-- **Voice is persona-specific.** Wolf's voice was set in Sprint 2
+- **Voice is persona-specific.** Wolf's voice was set in Sprint 1
   (seasoned, decisive, plainspoken). Signal Desk's is the mathematician's
   — precise, parsimonious, allergic to vibes. Future personas should get
   voice direction tailored to role rather than defaulting to Wolf's.
 
-## Regime Tracker–Specific Decisions (Sprint 4)
+## Regime Tracker–Specific Decisions (Sprint 3)
 
 - **Regime Tracker publishes state; it never throttles or flattens.** It
   emits regime posteriors, per-strategy compatibility scores, regime-flip
@@ -253,7 +255,7 @@
   decisiveness and Signal Desk's mathematical precision. Continue
   tailoring persona voice to role.
 
-## Anomaly Desk–Specific Decisions (Sprint 5)
+## Anomaly Desk–Specific Decisions (Sprint 4)
 
 - **Edges are first-class versioned artifacts.** The Signal Desk
   primitive pattern extends to edges: each Edge Book entry has a
@@ -279,7 +281,7 @@
   Anomaly Desk candidate proposes `compatible_regimes` against
   Regime Tracker's current taxonomy version. Final tag is attached
   by the promoting desk (Tuner Lab on promotion / Strat Journal in
-  forward test / Court Room on review) per the Sprint-4 taxonomy-
+  forward test / Court Room on review) per the Sprint-3 taxonomy-
   ownership rule. Regime Tracker may challenge. Anomaly Desk's role
   is honest proposal, not final tag.
 - **Mechanism is the veto.** A clean backtest curve without a
@@ -322,6 +324,90 @@
   portfolio. Distinct from Wolf's seasoned decisiveness, Signal
   Desk's mathematical precision, and Regime Tracker's calibrated
   meteorology. Continue tailoring voice to role.
+
+## Court Room–Specific Decisions (Sprint 5)
+
+- **Verdicts are first-class artifacts; sign-off ids are citable.**
+  Court Room issues exactly one of `pass`, `fail`,
+  `pass-with-conditions`, or `defer` per submission. On `pass` or
+  `pass-with-conditions` Court Room mints a sign-off id; every
+  downstream promotion entry (Signal Desk releasing a primitive,
+  Anomoly Desk releasing an edge, Tuner Lab promoting a parameter
+  pack) must `links` to that id. A `released` artifact without a
+  Court Room sign-off link is an incident — wire this rule into
+  Tuner Lab and Strat Journal prompts when written.
+- **`defer` is not a tacit pass.** A candidate whose required feed
+  has not landed at Data Engineer receives `defer`, with the
+  missing input named, and stays at its current status. Reusable
+  for any future gate desk that depends on an upstream capability.
+- **Graveyard ownership split.** Court Room produces the verdict
+  and the failure reason on every `fail`; Wolf is the only writer
+  on `desk-shared` and so Wolf writes the canonical `graveyard`
+  entry. Court Room logs the verdict in `court-room` and
+  cross-posts the payload to Wolf. Both entries link to each
+  other. This preserves the skill prompt's "only Wolf writes
+  `desk-shared`" invariant while keeping Court Room the source of
+  graveyard truth.
+- **Reproduction on Court Room's own infrastructure is the gate.**
+  Every reference implementation is re-run on Court Room's
+  harness, against pinned Signal Desk primitive versions and
+  pinned Data Engineer feeds, with the submitter's declared seed.
+  A non-bit-identical reproduction is `fail`, no remediation in
+  the same verdict. Adversarial independence requires Court Room
+  not reuse the submitting desk's runner.
+- **Mandatory test battery per verdict.** Bit-identical
+  reproduction, walk-forward with rolled OOS (default 70/30,
+  alternates allowed only when horizon and sample size justify),
+  realistic slippage and commission at a versioned model, Monte
+  Carlo trade-sequence reshuffle, permutation significance, regime
+  segmentation re-scored against the current Regime Tracker
+  taxonomy version, multiple-testing correction on declared
+  effective `k`. Each test's parameters and outputs are recorded
+  in the verdict body. Carry the same battery requirement into any
+  future Court Room–style review desks.
+- **Pre-registration is mandatory and cross-checked.** Court Room
+  retrieves the submitter's pre-registration entry id via the
+  cross-post (it does not read the submitter's bank directly) and
+  confirms the submitted hypothesis, specification, and
+  segmentation match. A mismatch is `fail` with reason
+  `pre-registration-mismatch`. Hidden `k` is `fail` with reason
+  `hidden-multiplicity`. Both are hallucination-class events on
+  the submitter side and Wolf is notified.
+- **Mechanism is required for `pass`.** A clean curve without a
+  cited or in-house-derived mechanism cannot pass cleanly; the
+  best available verdict is `pass-with-conditions:
+  provide-mechanism`. Coincidence is not edge — reusable across
+  every gate desk.
+- **Verdicts are final until ground truth reopens them.** Reopen
+  triggers: a Strat Journal live-vs-backtest divergence past
+  threshold, a later-discovered determinism break, a
+  later-discovered graveyard match, or a Wolf directive. A reopen
+  is a new verdict entry that `links` to the original; the
+  original is immutable per the skill's no-overwrite rule. Wire
+  this reopen handshake into Strat Journal's prompt when written.
+- **No `retro` / no `outcome`.** Court Room is excluded from the
+  per-bot self-reflection loop per the `wolf-memory` skill — the
+  adversarial reviewer cannot also adjudicate its own
+  adjudication. Court Room's quality is policed by Wolf's daily
+  summary, Strat Journal divergence reopens, and Russ's
+  pattern-level review. Self-noticed patterns in Court Room's own
+  verdicts are logged as `observation` and cross-posted to Wolf,
+  never as `retro`.
+- **No advocacy.** Court Room never argues for or against the
+  survival of a candidate. Rebuttals are not entertained on
+  Telegram; a rebuttal is a new submission with new evidence and a
+  new pre-registration. A submitter who insists without new
+  evidence is logged and, if persistent, escalated.
+- **Voice is the judge's.** Clipped, evidentiary, dispassionate.
+  Quotes evidence and issues verdicts. Distinct from Wolf's
+  seasoned decisiveness, Signal Desk's mathematical precision,
+  Regime Tracker's calibrated meteorology, and Anomaly Desk's
+  patient hunter. Continue tailoring voice to role.
+- **Revalidate Court Room friction models after Sprint 9 (Data
+  Engineer) and again after the desk's first live fills land.**
+  Slippage and commission models are versioned and currently
+  calibrated to conservative published estimates; live fills via
+  Strat Journal become the calibration source once available.
 
 ## Gotchas Learned So Far
 

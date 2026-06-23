@@ -58,7 +58,7 @@ bots will be created by Wolf during his bootstrap sprint.
 ## Sprint Cadence
 
 - **One persona per sprint.** Each sprint produces exactly one persona prompt
-  (with the lone exception of the scaffolding sprint, Sprint 1, which produces
+  (with the lone exception of the scaffolding sprint, Sprint 0, which produces
   no persona prompts).
 - **Deliverable per persona sprint:** a single Markdown file at
   `NN-<Persona>/<Persona>.md` containing the full system prompt for that bot.
