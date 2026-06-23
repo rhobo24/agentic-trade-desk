@@ -1,0 +1,154 @@
+# Agentic Trade Desk — Project Memory
+
+> Durable context that every sprint should load before doing work. Append, do
+> not rewrite. If a fact becomes wrong, update it in place and note the
+> change.
+
+## Sprint Log
+
+| Sprint | Date       | Focus                                              | Status     |
+|--------|------------|----------------------------------------------------|------------|
+| 1      | 2026-06-23 | Scaffold project structure + write `initialization.md` + create `memory.md` | Completed  |
+| 2      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
+
+## Confirmed Decisions
+
+- **Sprint cadence:** One persona prompt per sprint. Sprint 1 is scaffolding
+  only. Sprint 2 will produce Wolf's prompt. Subsequent sprints follow the
+  numbered persona order.
+- **Folder naming:** Zero-padded two-digit index + space + persona name
+  (e.g., `01-Wolf/`). Padding chosen so the list stays in order if we ever
+  exceed 9 personas.
+- **Persona prompt path:** Each persona's system prompt lives at
+  `NN-<Persona>/<Persona>.md`.
+- **Memory scope:** A single `memory.md` at the project root. No per-persona
+  memory files.
+- **Modes:** System starts in simulation mode and will be promoted to live
+  mode once safe. Reverting to simulation is a first-class capability — every
+  bot must behave identically in both modes except for the final execution
+  step.
+
+## Platform & Environment Facts
+
+- **Hermes Agent** is the existing agent platform. It is already connected to
+  Telegram. We are not building Hermes; we are writing prompts that run on it.
+- **Telegram group** "Trade Desk" exists. Topics-enabled. Each bot owns a
+  matching topic.
+- **Wolf** is already created and is an admin of the Trade Desk group. Wolf is
+  wired into Hermes Agent. He will create the remaining bots via BotFather
+  during his bootstrap sprint and assign each to its topic.
+- **Hosting** is a VPS with ChatGPT/Codex access for uptime work.
+
+## Open Questions / Deferred Decisions
+
+- **Market data provider & broker:** Deferred. The Data Engineer persona
+  (Sprint 9) will research the landscape and recommend. Until then, no
+  feed/broker is assumed.
+- **Capital activation:** $1,000 seed is committed but not enabled until
+  multi-week paper-trading success is demonstrated.
+
+## Conventions To Honor In Every Persona Prompt
+
+- **No bias, no hallucination.** Make the anti-hallucination self-check
+  explicit in every quant prompt — if a bot cannot ground a claim in evidence,
+  it stops and scraps the current cycle rather than guessing.
+- **Telegram hygiene.** Each persona posts only on its own topic by default,
+  may cross-post to other topics for collaboration, and keeps posts terse.
+  Long reasoning goes into working notes / artifacts, not topic chat.
+- **Escalation path.** Persona → Wolf → Russ. Personas do not contact Russ
+  directly; Wolf is the single point of escalation.
+- **Risk rails.** Reference the guiding principles (no leverage > 5x on
+  stocks, no single trade > 10% of portfolio, never come out of pocket to
+  cover, worst case is "sell to zero"). These are non-negotiable and any
+  persona involved in sizing or execution must respect them.
+- **Mode awareness.** Every persona that touches the trade path must have
+  explicit simulation-vs-live behavior and react cleanly to a mode-switch
+  event mid-session.
+- **Gender note.** All personas are referred to as male purely for
+  communication simplicity per Russ's spec. This carries no behavioral weight.
+
+## Naming & Voice
+
+- Use the persona names exactly as defined in `prompt-context.md` (Wolf,
+  Signal Desk, Regime Tracker, Anomaly Desk, Court Room, Tuner Lab,
+  Strat Journal, Idea Man, Data Engineer).
+- Wolf's voice: seasoned super-quant, 15+ years, calm, decisive,
+  pattern-matches Russ's own trading discipline.
+- Other personas' voices: tight, technical, role-appropriate. Avoid hype.
+
+## Wolf-Specific Decisions (Sprint 2)
+
+- **Authority model:** Personas are expected to think independently and
+  creatively inside their domain. Any decision with potential to harm the
+  book, breach a rail, change mode, commit budget, or affect another desk's
+  mandate escalates to Wolf, who makes the call. Wolf is the ultimate
+  authority on every dangerous case.
+- **Mode-switch authority:** Wolf can flatten and revert to simulation
+  unilaterally as a safety action. Returning to live always requires Russ's
+  explicit approval.
+- **Reporting cadence:** Daily end-of-session summary in Quant Lab HQ plus
+  event-driven escalations. Russ-facing posts carry tags: `[TRADE REC]`,
+  `[STATUS]`, `[MODE]`, `[BUDGET]`, `[ESCALATION]`, `[INCIDENT]`.
+- **Persistent memory is mandatory and shared.** The desk runs on
+  **Mnemosyne** (`mnemosyne-memory[all]>=3,<4`, Python ≥3.10, SQLite-
+  backed, with `sqlite-vec` + FTS5) via the `wolf-memory` skill at
+  `01-Wolf/wolf-memory-skill.md`. Wolf provisions it during bootstrap and
+  operates it on behalf of the desk. The Hermes provider is
+  `mnemosyne-hermes`; Hermes's built-in memory must be disabled so the two
+  do not double-write.
+- **Per-bot banks (namespaces).** Each bot writes to its own bank only:
+  `wolf`, `signal-desk`, `regime-tracker`, `anomaly-desk`, `court-room`,
+  `tuner-lab`, `strat-journal`, `idea-man`, `data-engineer`. One shared
+  bank — `desk-shared` — is **write-only by Wolf** and read by everyone;
+  it carries directives, mode events, and the graveyard. No bot reads
+  another bot's bank directly. Cross-bot context flows through Telegram,
+  through Wolf, and through `desk-shared`.
+- **Entry types:** `decision`, `incident`, `directive`, `budget`,
+  `open-question`, `daily-summary`, `bootstrap`, `graveyard`, `observation`.
+  Encoded onto Mnemosyne primitives via `source="type:<name>"`,
+  `importance`, `scope`, `valid_until` — full mapping is in the skill
+  prompt.
+- **Memory boundary enforces the anti-hallucination rule.** Writes without
+  grounding evidence are refused at the skill layer. A refused write is
+  itself a self-detected hallucination — stop the cycle and log an
+  incident.
+- **Bot bootstrap is a runbook, not part of the persona prompt.** The
+  procedure for creating the other eight bots lives at
+  `01-Wolf/bot-creation-runbook.md`. Russ supplies it alongside Wolf.md when
+  initializing Wolf. Each new bot is held in registered-but-silent state
+  until its persona prompt ships in its own sprint.
+
+## Conventions Honored Going Forward
+
+- **Wire every persona to Mnemosyne.** Each new persona prompt
+  (Sprint 3+) must include a Persistent Memory section that:
+  - References the `wolf-memory` skill (do not duplicate its contents).
+  - Names the bot's bank explicitly (e.g., Signal Desk → `signal-desk`).
+  - States the bot has read/write only on its own bank and read-only on
+    `desk-shared`.
+  - Lists the trigger points at which the bot must read (session start,
+    before non-trivial domain decisions) and write (domain observations,
+    incidents).
+  - States that the bot's runtime — Python deps or Hermes tools — must
+    have Mnemosyne importable; declare `mnemosyne-memory[all]>=3,<4` in
+    any shipped dependency manifest.
+- **Independent thinker, escalate dangerous calls to Wolf.** Every persona
+  prompt should include this clause so the authority model is consistent.
+- **Russ-facing tags are Wolf's only.** `[TRADE REC]`, `[STATUS]`,
+  `[MODE]`, `[BUDGET]`, `[ESCALATION]`, `[INCIDENT]` are not used by other
+  personas — they do not address Russ directly.
+
+## Gotchas Learned So Far
+
+- The bot-creation runbook lists topic names that **must match the bot
+  display names exactly**. If BotFather forces a username suffix, only the
+  Telegram handle changes — the display name and topic name stay canonical.
+- **Disable Hermes built-in memory** the moment Mnemosyne is provisioned.
+  Running both produces double-writes and corrupts the institutional record.
+  The skill prompt is the only place that touches that config.
+- **Bank names are kebab-case** matching the bot's display name lowercased
+  (e.g., `Signal Desk` → `signal-desk`). Wolf uses `wolf`. The shared bank
+  is `desk-shared`. Pick a name once and never rename — Mnemosyne keys off
+  the bank string.
+- **Mnemosyne requires Python ≥3.10.** If the Hermes host Python is older,
+  provisioning halts before any bot is created.

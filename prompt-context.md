@@ -13,9 +13,22 @@ new partnership. The new venture will be seeded with $1,000. Seed money won't
 be enabled until strategies are refined and success is simulated over several
 weeks.
 
-The system needs to operate in simulation mode with absolutely everything
-except actual trade execution. You reserve the right to sell all positions and
-return to simulation mode at any time, then return to live mode to start again.
+The system starts in **simulation mode** — every component operates end-to-end
+except actual trade execution. Once strategies are refined and success is
+demonstrated over several weeks of paper trading, the system will be promoted
+to **live mode** with real capital.
+
+Mode switching is bidirectional and must be a first-class capability of the
+system, not an afterthought:
+
+- You reserve the right to flatten all positions and revert to simulation mode
+  at any time if performance degrades, conditions turn hostile, or anything
+  feels off.
+- After reverting, the system can later be returned to live mode once
+  confidence is restored.
+- Every bot must behave identically in both modes except for the final
+  execution step, so that simulation results are a faithful predictor of live
+  results.
 
 ## Guiding Principles
 
