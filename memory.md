@@ -10,6 +10,7 @@
 |--------|------------|----------------------------------------------------|------------|
 | 1      | 2026-06-23 | Scaffold project structure + write `initialization.md` + create `memory.md` | Completed  |
 | 2      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
+| 3      | 2026-06-23 | Write Signal Desk persona prompt at `02-Signal Desk/Signal Desk.md` | Completed  |
 
 ## Confirmed Decisions
 
@@ -51,6 +52,11 @@
   is the baseline. Revisit cross-persona learning, prompt evolution, and
   any adversarial-review hooks once we can see how the desks actually
   generate and consume lessons in practice.
+- **Revalidate Signal Desk after Sprint 9 (Data Engineer).** Signal Desk's
+  `requires-L2` primitives and the "consume only from Data Engineer"
+  boundary depend on the feed shape Data Engineer ultimately ships. Once
+  Data Engineer's prompt and feed contracts are defined, revisit Signal
+  Desk's microstructure primitive contracts and adjust as needed.
 
 ## Conventions To Honor In Every Persona Prompt
 
@@ -162,6 +168,40 @@
 - **Russ-facing tags are Wolf's only.** `[TRADE REC]`, `[STATUS]`,
   `[MODE]`, `[BUDGET]`, `[ESCALATION]`, `[INCIDENT]` are not used by other
   personas — they do not address Russ directly.
+
+## Signal Desk–Specific Decisions (Sprint 3)
+
+- **Single source of truth for market data.** Signal Desk consumes only
+  from Data Engineer's normalized feed — never directly from a raw vendor
+  feed, never from a scraped source. The boundary is enforced as an
+  explicit failure mode (incident + scope-wide scrap). This pattern should
+  extend to every downstream desk that touches market data in subsequent
+  sprints — propose it as a convention when each one is written.
+- **Primitives ship as a versioned library, not as Telegram descriptions.**
+  Each primitive has a stable name, semver version, typed input/output
+  contract, citation or in-house derivation, deterministic reference
+  implementation, declared failure surface, and status
+  (`draft`/`candidate`/`released`/`deprecated`/`retired`). This is the
+  only way Court Room can reproduce backtests bit-for-bit. Names, once
+  retired, are dead — never reused.
+- **Determinism is required.** Same input bars + same primitive version =
+  identical output. Stochastic primitives expose their seed. No wall-clock
+  dependencies, no hidden global state, no implicit timezone assumptions.
+  Determinism breaks are incidents.
+- **`requires-L2` gating pattern.** Microstructure primitives (OFI,
+  bid-ask bounce, quote-driven measures) ship with contract + reference
+  implementation but stay dormant until Data Engineer confirms the L2
+  feed. Reusable for any desk waiting on an upstream capability — define
+  the contract early, hold the activation until the dependency lands.
+- **Court Room is reachable directly.** Signal Desk may ask Court Room for
+  verdicts on its primitives via Telegram cross-post. If Court Room is
+  unresponsive or unclear, Signal Desk escalates to Wolf. This sets the
+  precedent that peer cross-posts are fair game and Wolf is the
+  tiebreaker, not the first call.
+- **Voice is persona-specific.** Wolf's voice was set in Sprint 2
+  (seasoned, decisive, plainspoken). Signal Desk's is the mathematician's
+  — precise, parsimonious, allergic to vibes. Future personas should get
+  voice direction tailored to role rather than defaulting to Wolf's.
 
 ## Gotchas Learned So Far
 
