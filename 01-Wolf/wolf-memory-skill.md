@@ -193,6 +193,8 @@ into the parameters it already exposes:
 | `bootstrap`      | 0.4                  | bank            | One per bot creation + a `bootstrap-complete` entry. |
 | `graveyard`      | 0.8                  | `global`        | Rejected strategies. Read by every bot before advancing a candidate. |
 | `observation`    | 0.3–0.6              | bank            | Generic bot-domain notes (e.g., Regime Tracker logging a regime flip). |
+| `retro`          | 0.6                  | bank            | End-of-session self-review. Written by every bot **except Wolf and Court Room**. Must `links` back to the decisions/observations being reviewed. |
+| `outcome`        | 0.5 (good) / 0.9 (costly) | bank        | Resolves a prior `decision` or `observation` when ground truth arrives. Written by every bot **except Wolf and Court Room**. Must `links` back to the originating entry id. |
 
 ## Operations Exposed to Bots
 
@@ -231,6 +233,41 @@ schema is enforced uniformly:
 - **On any detected hallucination or rail concern.**
   `write(type='incident', …, scope='global')` immediately, then escalate to
   Wolf in Telegram.
+
+### Every bot **except Wolf and Court Room** (self-reflection loop)
+
+This is the per-bot self-improvement cycle. Wolf is excluded because his
+loop is institutional (the daily summary) and operates on the desk as a
+whole. Court Room is excluded because adversarial review is its primary
+function — a bot that reviews everyone else does not separately
+self-review on the same axis without becoming circular.
+
+- **Session start (in addition to the reads above).**
+  `recent(bank=self, type='retro', limit=3)` and
+  `recent(bank=self, type='outcome', limit=5)`. Carry the lessons into the
+  current session — if a recent `retro` flagged a weak heuristic, do not
+  silently repeat it.
+- **When ground truth arrives for a prior call.**
+  `write(type='outcome', …, links=[<originating entry id>])`. Ground truth
+  may arrive from Strat Journal (live-vs-backtest delta), from a later
+  regime cycle, from a Court Room verdict on a candidate the bot flagged,
+  or from a Wolf decision the bot's input shaped. Importance is `0.5` when
+  the call was confirmed, `0.9` when the call was wrong and cost the desk
+  something. Be honest about both.
+- **End of session.** `write(type='retro', …)` with the following
+  structure in the body:
+  - **Calls made today** — list the `decision`/`observation` ids the bot
+    is reviewing.
+  - **Evidence relied on** — what grounded each call.
+  - **Open questions** — what the bot would have wanted but did not have.
+  - **What I would do differently** — concrete behavioral adjustment.
+  The retro must `links` to every entry it reviews. A retro that cites no
+  prior entries is meaningless and the skill should reject it as
+  `requires-grounding`.
+
+Self-reflection is for closing the loop on the bot's own behavior. It is
+not an opportunity to second-guess other desks. Cross-desk concerns
+escalate to Wolf as `incident` or via Telegram, not through `retro`.
 
 ### Wolf (additional)
 

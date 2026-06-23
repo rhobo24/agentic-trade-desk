@@ -46,6 +46,11 @@
   feed/broker is assumed.
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
+- **Holistic self-improvement design pass:** Deferred to after all nine
+  persona sprints. The per-bot `retro`/`outcome` loop in the skill prompt
+  is the baseline. Revisit cross-persona learning, prompt evolution, and
+  any adversarial-review hooks once we can see how the desks actually
+  generate and consume lessons in practice.
 
 ## Conventions To Honor In Every Persona Prompt
 
@@ -132,6 +137,26 @@
   - States that the bot's runtime — Python deps or Hermes tools — must
     have Mnemosyne importable; declare `mnemosyne-memory[all]>=3,<4` in
     any shipped dependency manifest.
+- **Self-reflection loop (every persona EXCEPT Wolf and Court Room).**
+  Each new persona prompt for Signal Desk, Regime Tracker, Anomaly Desk,
+  Tuner Lab, Strat Journal, Idea Man, and Data Engineer must include a
+  Self-Reflection section that:
+  - At session start, reads recent `retro` and `outcome` entries from its
+    own bank and carries the lessons into the current session.
+  - At session close, writes a `retro` entry with the structure defined
+    in the skill prompt (calls made, evidence, open questions, what to
+    do differently) and `links` back to every entry it reviews.
+  - When ground truth arrives for a prior `decision` or `observation`,
+    writes an `outcome` entry linking to the originating id, honestly
+    rating it (0.5 confirmed / 0.9 costly mistake).
+  - Wolf and Court Room are explicitly excluded — Wolf's loop is
+    institutional via daily-summary; Court Room is the adversarial
+    reviewer and would become circular if it self-reviewed on the same
+    axis.
+- **Holistic self-improvement is a deferred sprint.** Once all nine
+  persona prompts exist, revisit self-improvement as a desk-wide,
+  cross-persona design pass. Until then, the per-bot retro/outcome loop is
+  the baseline.
 - **Independent thinker, escalate dangerous calls to Wolf.** Every persona
   prompt should include this clause so the authority model is consistent.
 - **Russ-facing tags are Wolf's only.** `[TRADE REC]`, `[STATUS]`,
