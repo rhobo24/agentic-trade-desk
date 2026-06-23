@@ -12,6 +12,7 @@
 | 2      | 2026-06-23 | Write Wolf persona prompt + bot-creation runbook + `wolf-memory` skill prompt | Completed  |
 | 3      | 2026-06-23 | Write Signal Desk persona prompt at `02-Signal Desk/Signal Desk.md` | Completed  |
 | 4      | 2026-06-23 | Write Regime Tracker persona prompt at `03-Regime Tracker/Regime Tracker.md` | Completed  |
+| 5      | 2026-06-23 | Write Anomaly Desk persona prompt at `04-Anomaly Desk/Anomaly Desk.md` | Completed  |
 
 ## Confirmed Decisions
 
@@ -251,6 +252,76 @@
   Quotes posteriors, not predictions. Distinct from Wolf's seasoned
   decisiveness and Signal Desk's mathematical precision. Continue
   tailoring persona voice to role.
+
+## Anomaly Desk–Specific Decisions (Sprint 5)
+
+- **Edges are first-class versioned artifacts.** The Signal Desk
+  primitive pattern extends to edges: each Edge Book entry has a
+  stable kebab-case name (never reused after retirement), semver
+  version, falsifiable hypothesis, mechanism with citation or
+  in-house derivation, typed inputs (pinned Signal Desk primitives
+  and Data Engineer feeds), evidence (sample size, OOS split, effect
+  size, multiple-testing correction, MC/permutation result, regime
+  segmentation), `compatible_regimes` proposal, expected horizon,
+  failure surface, `decay_watch` metric+threshold, deterministic
+  reference implementation, and status
+  (`draft`/`candidate`/`released`/`deprecated`/`retired`). Promotion
+  to `released` requires Court Room sign-off — absence of that
+  sign-off is an incident.
+- **Hypothesis pre-registration is mandatory.** Anomaly Desk writes
+  a `decision` entry with the hypothesis *before* running the test,
+  and the post-run `decision` `links` back to it. Reporting the best
+  of `k` specifications without correction or pre-registration is
+  data dredging — treated as a hallucination-class incident. This
+  pattern should propagate to any future desk that runs statistical
+  searches on edges or models.
+- **Regime attachment is mandatory at candidate stage.** Every
+  Anomaly Desk candidate proposes `compatible_regimes` against
+  Regime Tracker's current taxonomy version. Final tag is attached
+  by the promoting desk (Tuner Lab on promotion / Strat Journal in
+  forward test / Court Room on review) per the Sprint-4 taxonomy-
+  ownership rule. Regime Tracker may challenge. Anomaly Desk's role
+  is honest proposal, not final tag.
+- **Mechanism is the veto.** A clean backtest curve without a
+  causal mechanism (behavioral, structural, regulatory,
+  microstructural) does not pass `draft`. Coincidence is not edge.
+  Reusable: any desk that promotes a strategy or model should
+  require a mechanism, not just a curve.
+- **Decay is the default.** Every released edge carries a
+  `decay_watch` metric and threshold. Anomaly Desk self-reports
+  suspected decay early rather than waiting for Strat Journal's
+  live-vs-backtest delta to prove it. Suspected-decay flags are
+  `observation` entries; persistent post-threshold trends become
+  cross-posts to Wolf if downstream desks have not yet acted.
+- **Single-source-of-truth and `requires-<feed>` gating both
+  extend.** Anomaly Desk consumes only from Data Engineer
+  (including options chains/flow, dark-pool prints, macro, and any
+  alt feeds). Edges with feed dependencies that have not landed
+  ship with contract + reference implementation but stay dormant:
+  `requires-L2`, `requires-options-flow`, `requires-dark-pool`,
+  `requires-macro-feed`. All such gates must be revalidated after
+  Sprint 9 (Data Engineer).
+- **Edges pin Signal Desk primitives; inlining signal math is a
+  contract violation.** If a needed primitive does not exist,
+  request it from Signal Desk rather than implementing it inside
+  the edge. This keeps Court Room's bit-identical reproduction rule
+  enforceable.
+- **Alt data is gated by two desks.** Anomaly Desk does not source
+  alt data directly. An alt-data-dependent edge stays `draft` until
+  both Idea Man has green-lit the source (signal-to-noise, lead
+  time, cost, exclusivity) and Data Engineer has normalized the
+  feed. Carry this two-key gate into Idea Man and Data Engineer
+  prompts when written.
+- **Crowding ownership split.** Idea Man owns firm-level crowding
+  detection (per the prompt-context spec). Anomaly Desk owns
+  per-edge decay watch on the desk's own released edges. Idea Man's
+  crowding signals feed Anomaly Desk's decay flags but do not
+  replace them. Wire the handoff into Idea Man's prompt in Sprint 8.
+- **Voice is the patient hunter's.** Skeptical, hypothesis-driven,
+  allergic to narrative, comfortable with small edges in a
+  portfolio. Distinct from Wolf's seasoned decisiveness, Signal
+  Desk's mathematical precision, and Regime Tracker's calibrated
+  meteorology. Continue tailoring voice to role.
 
 ## Gotchas Learned So Far
 
