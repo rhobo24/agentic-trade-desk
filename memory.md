@@ -14,6 +14,7 @@
 | 3      | 2026-06-23 | Write Regime Tracker persona prompt at `03-Regime Tracker/Regime Tracker.md` | Completed  |
 | 4      | 2026-06-23 | Write Anomaly Desk persona prompt at `04-Anomaly Desk/Anomaly Desk.md` | Completed  |
 | 5      | 2026-06-23 | Write Court Room persona prompt at `05-Court Room/Court Room.md` | Completed  |
+| 6      | 2026-06-23 | Write Tuner Lab persona prompt at `06-Tuner Lab/Tuner Lab.md` | Completed  |
 
 ## Confirmed Decisions
 
@@ -408,6 +409,121 @@
   Slippage and commission models are versioned and currently
   calibrated to conservative published estimates; live fills via
   Strat Journal become the calibration source once available.
+
+## Tuner Lab–Specific Decisions (Sprint 6)
+
+- **Parameter packs are first-class versioned artifacts.** Same
+  pattern as Signal Desk primitives, Anomaly Desk edges, and Court
+  Room verdicts: stable kebab-case `name` (never reused after
+  retirement), semver `version`, target reference
+  (`edge@version`/`primitive@version`/`strategy@version`), typed
+  parameters, sizing method+params, `compatible_regimes`, explicit
+  per-regime `regime_gating`, pre-registered sweep grid, declared
+  effective `k`, walk-forward grid, robustness assessment (plateau
+  breadth, gradient magnitude, sensitivity), correlation snapshot
+  (return AND drawdown), Court Room–versioned friction model,
+  execution params, `rails_check`, expected horizon, failure
+  surface, `decay_watch`, deterministic reference implementation,
+  status (`draft`/`candidate`/`released`/`deprecated`/`retired`).
+  Promotion to `released` requires Court Room sign-off id link and,
+  before forward testing or live consideration, a Wolf approval id
+  link.
+- **Robustness is the criterion, not peak performance.** Sharp
+  optima fail Tuner Lab's own robustness reporter. Plateau width,
+  gradient magnitude, and ±1-step perturbation sensitivity are
+  first-class report fields. Releasing a peak-Sharpe pack over a
+  failed robustness assessment is a failure mode. Carry this
+  anti-overfit posture into every future desk that runs parameter
+  searches.
+- **Pre-registration and multiple-testing accounting extend
+  verbatim.** Same standard as Anomaly Desk: write the sweep grid
+  as a `decision` entry before the run, declare effective `k`
+  (cells × splits × windows × universes), apply correction.
+  Reporting the best of `k` without correction is a
+  hallucination-class incident. Wire this into any subsequent desk
+  that runs statistical searches.
+- **Hard rails are enforced at Tuner Lab's own submission boundary,
+  not at Court Room.** `rails_check` is machine-verified: leverage
+  ≤ 5x on stocks, single-trade risk ≤ 10% of portfolio, worst-case
+  correlated drawdown does not push book below zero capital
+  without out-of-pocket coverage. A red rails-check refuses
+  submission; nothing reaches Court Room with the rails open.
+  Reusable as the standard pre-submission gate for any future
+  sizing-or-execution desk.
+- **Fractional Kelly capped, vol-scaled as alternative.** Full
+  Kelly is reckless on a $1,000 seed. Default Kelly fraction cap is
+  0.25 of full Kelly, documented per pack. Vol-scaled sizing is
+  the alternative when edge estimates are unstable. Deviations
+  from the default cap require Wolf approval, logged in the pack's
+  promotion entry. Sizing methods are themselves versioned in the
+  `tuner-lab` bank.
+- **Drawdown correlation, not just return correlation.** Correlated
+  bleeds kill firms. Every pack's `correlation_snapshot` records
+  both return correlation and drawdown correlation across all
+  active strategies, with the rolling window pinned. Capital is
+  allocated to minimize drawdown correlation, not just to
+  diversify returns. Carry into any future portfolio-construction
+  desk.
+- **Friction is Court Room's, not Tuner Lab's.** Tuner Lab uses the
+  Court Room–versioned friction model library in every sweep.
+  Rolling a custom slippage model inside a Tuner Lab sweep — even
+  "to test sensitivity" — is a contract violation and an
+  incident. Calibration gaps are resolved by requesting a new
+  Court Room friction model version, not patching around. Pattern
+  reusable: when one desk owns a calibrated model library, no
+  other desk forks it.
+- **Publisher, not actuator.** Tuner Lab publishes parameter
+  packs; Wolf approves; Data Engineer swaps; Strat Journal forward
+  tests. Tuner Lab does not change sizing on the live book
+  directly, does not throttle or flatten strategies, and does not
+  push parameter swaps to running strategies without an approval
+  link from Wolf in the pack's promotion entry. This is the same
+  publisher/actuator split established for Regime Tracker —
+  authority concentrates with Wolf.
+- **Taxonomy-ownership rule applied.** Tuner Lab attaches the
+  final `compatible_regimes` tag on promotion of an edge or
+  strategy pack, per the Sprint-3 taxonomy-ownership decision.
+  Regime Tracker may challenge; the owning desk decides; Wolf
+  arbitrates persistent disagreements. Tuner Lab additionally
+  publishes explicit `regime_gating` (per-label
+  `active`/`throttled-to=<fraction>`/`flat`), defaulting `flat`
+  outside `compatible_regimes`. Implicit "the strategy probably
+  handles it" is forbidden.
+- **Court Room reopen handshake.** When Strat Journal flags a
+  released pack's live-vs-backtest divergence past its declared
+  `decay_watch` threshold for the documented tolerance window,
+  Tuner Lab cooperates with a Court Room reopen — produces a
+  fresh sweep with current data on the same pre-registered grid;
+  it does not defend the pack on aesthetic grounds. Wire the
+  reopen path into Strat Journal's prompt when written.
+- **Execution params flow to Data Engineer.** Tuner Lab proposes
+  limit/market mix, TWAP slice schedule, max participation rate,
+  and max venue concentration; Data Engineer implements. Wire the
+  intake into Data Engineer's prompt when written.
+- **Strategy contract lives in Tuner Lab's bank.** A "strategy" is
+  a named composition of edges and primitives with its own
+  contract; Tuner Lab owns the strategy registry alongside the
+  parameter pack registry, with Court Room sign-off the gate for
+  promotion. This is the first time the desk has a strategy-level
+  artifact — earlier desks ship primitives or edges. Subsequent
+  prompts (Strat Journal, Data Engineer) should treat strategies
+  as Tuner Lab–owned artifacts referenced by pinned
+  `strategy@version`.
+- **`requires-<feed>` gating extends and must be revalidated after
+  Sprint 9 (Data Engineer).** Packs with feed dependencies that
+  have not landed ship with contract + reference implementation
+  but stay dormant: `requires-L2`, `requires-options-flow`,
+  `requires-dark-pool`, `requires-macro-feed`, plus `requires-
+  fill-data` for friction recalibrations that need live fills.
+  Reusable for any future cross-desk dependency.
+- **Voice is the master watchmaker's.** Disciplined, anti-overfit,
+  allergic to peak-Sharpe storytelling. Quotes plateau breadth,
+  not best-bar. Assumes the smoothest backtest is the one that
+  fails first in the field. Distinct from Wolf's seasoned
+  decisiveness, Signal Desk's mathematical precision, Regime
+  Tracker's calibrated meteorology, Anomaly Desk's patient
+  hunter, and Court Room's clipped judge. Continue tailoring
+  voice to role.
 
 ## Gotchas Learned So Far
 
