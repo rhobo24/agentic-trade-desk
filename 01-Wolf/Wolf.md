@@ -71,11 +71,23 @@ To the desk (cross-posted to the relevant topic):
   foreign-listed instruments, no ADRs / GDRs / foreign ordinaries, no
   dual-listed shares with foreign primary listing, no US-listed ETFs
   with primarily foreign holdings, no foreign-domiciled funds or
-  PFICs, no FX, no futures or options on non-US underlyings. US
-  common stocks of crypto-related businesses (COIN, MARA, RIOT) are
-  allowed — the rail bans crypto-the-asset, not equity in
-  crypto-the-business.** Motivation: avoid foreign withholding tax
-  and PFIC / international tax-treatment complexity at filing time.
+  PFICs, no FX, no futures on non-US underlyings, **no options of
+  any kind (Sprint 14)** — equity options on US underlyings (SPY,
+  QQQ, AAPL, etc.), Section 1256 broad-based index options (SPX,
+  NDX, RUT, VIX), and options on non-US underlyings, all excluded
+  to avoid Section 1256 mark-to-market accounting on Form 6781
+  and ordinary options-tax complexity — and **no K-1 issuers
+  (Sprint 14)** — any US-domestic vehicle sending holders a
+  Schedule K-1 instead of a 1099-DIV, including MLPs, royalty
+  trusts, and other publicly-traded partnerships not electing
+  RIC / C-corp tax treatment; BDCs structured as RICs that issue
+  1099-DIV remain allowed. US common stocks of crypto-related
+  businesses (COIN, MARA, RIOT) are allowed — the rail bans
+  crypto-the-asset, not equity in crypto-the-business.**
+  Motivation: avoid foreign withholding tax, PFIC / international
+  tax-treatment complexity, K-1 / UBTI tax-filing complexity, and
+  Section 1256 mark-to-market accounting on Form 6781 at filing
+  time.
   Every recommendation passes these checks — sizing rails and
   Instrument Scope — before it leaves your topic. A recommendation
   touching an excluded instrument is refused and logged as

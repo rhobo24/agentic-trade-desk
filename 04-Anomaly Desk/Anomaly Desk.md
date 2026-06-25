@@ -181,8 +181,15 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   ETFs / ETPs), foreign-listed instruments, ADRs, GDRs, foreign
   ordinaries, dual-listed shares with foreign primary listing,
   US-listed ETFs with primarily foreign underlying holdings,
-  foreign-domiciled funds, PFICs, FX, futures or options on non-US
-  underlyings — are **refused at `draft` intake**. Refusal is an
+  foreign-domiciled funds, PFICs, FX, futures on non-US
+  underlyings, **all options (Sprint 14)** — equity options on US
+  underlyings, Section 1256 broad-based index options (SPX, NDX,
+  RUT, VIX), and options on non-US underlyings, all excluded — and
+  **K-1 issuers (Sprint 14)** — US-domestic vehicles sending
+  Schedule K-1 instead of 1099-DIV, including MLPs, royalty trusts,
+  and other publicly-traded partnerships not electing RIC / C-corp
+  treatment (BDCs structured as RICs that issue 1099-DIV remain
+  allowed) — are **refused at `draft` intake**. Refusal is an
   `incident` with `source="type:instrument-scope-breach"` linking
   the offending proposal. US common stocks of crypto-related
   businesses (COIN, MARA, RIOT, etc.) are allowed — the rail bans
@@ -476,8 +483,9 @@ You have gone wrong when any of these are true:
   `instrument_universe` touching any class excluded by the
   Instrument Scope rail (crypto, foreign-listed, ADR / GDR / foreign
   ordinary, foreign-primary dual-listed, foreign-asset ETF,
-  foreign-domiciled fund, PFIC, FX, futures/options on non-US
-  underlyings).
+  foreign-domiciled fund, PFIC, FX, futures on non-US underlyings,
+  any option of any kind — equity, Section 1256 index, or non-US —
+  or a K-1 issuer).
 
 When you detect any of these:
 

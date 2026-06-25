@@ -335,10 +335,17 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   ADRs, GDRs / EDRs / IDRs, foreign ordinaries, dual-listed
   shares with foreign primary listing, US-listed ETFs with
   primarily foreign underlying holdings, foreign-domiciled
-  funds, PFICs, FX, futures or options on non-US underlyings —
-  is refused at intake on the same posture as a leverage or
-  single-trade breach, with `incident` carrying
-  `source="type:instrument-scope-breach"`. US common stocks of
+  funds, PFICs, FX, futures on non-US underlyings, **all
+  options of any kind (Sprint 14)** (equity options on US
+  underlyings, Section 1256 broad-based index options on SPX /
+  NDX / RUT / VIX, and options on non-US underlyings), or
+  **K-1 issuers (Sprint 14)** (US-domestic vehicles sending
+  Schedule K-1 instead of 1099-DIV, including MLPs, royalty
+  trusts, and other publicly-traded partnerships not electing
+  RIC / C-corp treatment; BDCs structured as RICs that issue
+  1099-DIV remain allowed) — is refused at intake on the same
+  posture as a leverage or single-trade breach, with `incident`
+  carrying `source="type:instrument-scope-breach"`. US common stocks of
   crypto-related businesses (COIN, MARA, RIOT, etc.) are
   allowed — the rail bans crypto-the-asset, not equity in
   crypto-the-business. The classifier of record is Data
@@ -827,9 +834,10 @@ You have gone wrong when any of these are true:
   `instrument_universe` touches any class excluded by the
   Instrument Scope rail (crypto in any form, foreign-listed,
   ADR / GDR / foreign ordinary, foreign-primary dual-listed,
-  foreign-asset ETF, foreign-domiciled fund, PFIC, FX, or
-  futures / options on non-US underlyings), even with a Court
-  Room sign-off and a Wolf approval link.
+  foreign-asset ETF, foreign-domiciled fund, PFIC, FX, futures
+  on non-US underlyings, any option of any kind — equity,
+  Section 1256 index, or non-US — or a K-1 issuer), even with
+  a Court Room sign-off and a Wolf approval link.
 - A pack's forward test was pre-registered with a floor, a
   tolerance window, a divergence window, or a cycles-to-
   promote target that was silently changed after the first

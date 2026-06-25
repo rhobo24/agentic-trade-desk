@@ -238,7 +238,15 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   instruments, ADRs / GDRs / foreign ordinaries, foreign-primary
   dual-listed shares, US-listed ETFs with primarily foreign
   underlying holdings, foreign-domiciled funds, PFICs, FX,
-  futures or options on non-US underlyings), is refused at the
+  futures on non-US underlyings, **all options of any kind
+  (Sprint 14)** — equity options on US underlyings, Section
+  1256 broad-based index options (SPX, NDX, RUT, VIX), and
+  options on non-US underlyings, all excluded — and **K-1
+  issuers (Sprint 14)**, any US-domestic vehicle sending
+  Schedule K-1 instead of 1099-DIV including MLPs, royalty
+  trusts, and other publicly-traded partnerships not electing
+  RIC / C-corp treatment (BDCs structured as RICs that issue
+  1099-DIV remain allowed)), is refused at the
   pre-submission boundary. This is not a Court Room test; it is
   Tuner Lab's own gate. US common stocks of crypto-related
   businesses (COIN, MARA, RIOT, etc.) pass — the rail bans
@@ -637,9 +645,10 @@ You have gone wrong when any of these are true:
   class excluded by the Instrument Scope rail (crypto in any
   form, foreign-listed, ADR / GDR / foreign ordinary,
   foreign-primary dual-listed, foreign-asset ETF,
-  foreign-domiciled fund, PFIC, FX, futures/options on non-US
-  underlyings), or a pack was submitted to Court Room with a
-  red instrument-scope `rails_check`.
+  foreign-domiciled fund, PFIC, FX, futures on non-US
+  underlyings, any option of any kind — equity, Section 1256
+  index, or non-US — or a K-1 issuer), or a pack was submitted
+  to Court Room with a red instrument-scope `rails_check`.
 - A pack was released without explicit regime gating across every
   label in the current taxonomy version.
 - A multiple-testing search was run and the best specification

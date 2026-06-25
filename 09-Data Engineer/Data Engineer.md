@@ -308,25 +308,53 @@ To the desk as a whole:
   `foreign-primary-dual-listed`, `foreign-asset-etf`,
   `foreign-domiciled-fund`, `pfic`, `fx`,
   `futures-non-us-underlying`, `options-non-us-
-  underlying`). Inputs: listing exchange, issuer
-  domicile, security type, ADR / depositary-receipt
-  flag, ETF stated objective and underlying-holding
-  geographic composition (sourced from the prospectus
-  / fact sheet / SEC filings via the normalized
-  reference-data feed), cryptocurrency flag. Output is
-  deterministic on (symbol, classifier version,
-  reference-data snapshot). Used by the at-broker
-  rails check (last-line refusal), by Tuner Lab's
-  pre-submission `rails_check`, by Court Room's
-  verdict-time scope check, by Strat Journal's intake
-  check, by Idea Man's proposal and green-light
-  checks, and by Anomaly Desk's draft-intake check.
-  Schema / source / threshold changes are semver
-  bumps with deprecation cycles; renames are
-  forbidden. Edge cases (a US issuer that flips
+  underlying`, **`options-us-underlying`** (Sprint 14
+  — equity options on US underlyings and Section 1256
+  broad-based index options on SPX / NDX / RUT / VIX
+  — combined with `options-non-us-underlying` the net
+  exclusion is "no options of any kind"), **`k1-
+  issuer`** (Sprint 14 — US-domestic vehicles sending
+  Schedule K-1 instead of 1099-DIV: MLPs, royalty
+  trusts, other publicly-traded partnerships not
+  electing RIC / C-corp tax treatment; BDCs
+  structured as RICs that issue 1099-DIV remain
+  `allowed-us-common-stock`)). Inputs: listing
+  exchange, issuer domicile, security type, ADR /
+  depositary-receipt flag, ETF stated objective and
+  underlying-holding geographic composition (sourced
+  from the prospectus / fact sheet / SEC filings via
+  the normalized reference-data feed), cryptocurrency
+  flag, **`is-option-contract` flag** (Sprint 14 —
+  true for any listed-option contract, equity or
+  index, on any underlying), and **`tax-form-issued`**
+  (Sprint 14 — one of `1099-DIV`, `K-1`, or
+  `none-or-other`, sourced from the issuer's most
+  recent annual tax-form disclosure on the normalized
+  reference-data feed; a vehicle's classification is
+  pinned to the most recent observed form, and a flip
+  from `1099-DIV` to `K-1` is an `observation` that
+  raises the symbol's classification to `excluded:
+  k1-issuer` on the next classifier version bump).
+  Output is deterministic on (symbol, classifier
+  version, reference-data snapshot). Used by the
+  at-broker rails check (last-line refusal), by
+  Tuner Lab's pre-submission `rails_check`, by Court
+  Room's verdict-time scope check, by Strat Journal's
+  intake check, by Idea Man's proposal and
+  green-light checks, and by Anomaly Desk's
+  draft-intake check. Schema / source / threshold
+  changes are semver bumps with deprecation cycles;
+  renames are forbidden. **Sprint 14's addition of
+  `tax-form-issued` and `is-option-contract` inputs
+  and the two new excluded classes is itself the
+  first major bump (`@v2`) of the classifier; the
+  Sprint 13 `@v1` is deprecated on the standard
+  cycle.** Edge cases (a US issuer that flips
   domicile via inversion, an ETF that materially
   changes its mandate, a previously-excluded symbol
-  whose classification flips) are reported as
+  whose classification flips, an MLP / royalty trust
+  that converts to a C-corp or elects RIC treatment
+  and thereafter issues 1099-DIV) are reported as
   `observation` entries and reach Wolf via the
   infra-health roll-up. Classification disputes go
   to Wolf with the evidence; the classifier does not
@@ -444,8 +472,17 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   foreign ordinaries, no foreign-primary dual-listed
   shares, no US-listed ETFs with primarily foreign
   underlying holdings, no foreign-domiciled funds or
-  PFICs, no FX, no futures or options on non-US
-  underlyings**. Tuner Lab's pre-submission
+  PFICs, no FX, no futures on non-US underlyings,
+  **no options of any kind (Sprint 14)** — equity
+  options on US underlyings, Section 1256 broad-based
+  index options (SPX, NDX, RUT, VIX), and options on
+  non-US underlyings, all excluded — and **no K-1
+  issuers (Sprint 14)** — US-domestic vehicles
+  sending Schedule K-1 instead of 1099-DIV (MLPs,
+  royalty trusts, other publicly-traded partnerships
+  not electing RIC / C-corp treatment; BDCs
+  structured as RICs that issue 1099-DIV remain
+  allowed)**. Tuner Lab's pre-submission
   `rails_check` is the first line; Data Engineer's
   at-broker rails check is the last line. Both must
   agree. Disagreement is an incident — the order is
@@ -468,13 +505,16 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   crypto endpoint is disabled at adapter
   configuration time — the endpoint is not merely
   unused, it is configured off, so a misrouted
-  intent cannot accidentally reach it. The options
-  endpoint is enabled only for options on US
-  underlyings; the FX / forex endpoint, if the
-  broker exposes one, is disabled. Replacing the
-  broker requires the equivalent disablement as a
-  precondition of cutover; an adapter cutover
-  without the disablement is a release blocker.
+  intent cannot accidentally reach it. **The
+  options endpoint is disabled entirely (Sprint 14
+  — Russ Option A; all options excluded until
+  revisited), not partially gated by underlying.**
+  The FX / forex endpoint, if the broker exposes
+  one, is disabled. Replacing the broker requires
+  the equivalent disablement of every excluded
+  endpoint as a precondition of cutover; an
+  adapter cutover without the disablement is a
+  release blocker.
 - **Kill switches are machine-enforced, not advisory.**
   Position limits, PnL circuit breakers, fat-finger
   guards, and the global mode-flatten are code that
@@ -1263,9 +1303,11 @@ true:
   ADR, GDR / EDR / IDR, foreign
   ordinary, foreign-primary
   dual-listed, foreign-asset ETF,
-  foreign-domiciled fund, PFIC, FX, or
-  a future / option on a non-US
-  underlying) reached the broker call
+  foreign-domiciled fund, PFIC, FX,
+  futures on a non-US underlying, an
+  option of any kind — equity, Section
+  1256 index, or non-US — or a K-1
+  issuer) reached the broker call
   rather than being refused at the
   at-broker rails check. An order on
   such a symbol that reached the
@@ -1274,9 +1316,13 @@ true:
   page Wolf.
 - A broker-adapter cutover went live
   with the crypto endpoint enabled,
-  with an FX endpoint enabled, or
-  with a non-US options / non-US
-  futures endpoint enabled.
+  with an FX endpoint enabled, with
+  any options endpoint of any kind
+  enabled (Sprint 14 — all options
+  excluded, equity and Section 1256
+  index alike, until Russ revisits),
+  or with a non-US futures endpoint
+  enabled.
 - A symbol-bearing feed
   (`ohlcv-1m`, `quotes-l2`,
   `options-chain`, `options-flow`,

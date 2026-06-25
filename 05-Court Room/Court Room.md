@@ -213,8 +213,15 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   five-letter `F` / `Y` tickers, dual-listed shares whose primary
   listing is foreign, US-listed ETFs with primarily foreign
   underlying holdings (VXUS, EFA, EEM, IEFA, IEMG, FEZ, EWJ, etc.),
-  foreign-domiciled funds, PFICs, FX, futures or options on non-US
-  underlyings — is `fail` with failure reason
+  foreign-domiciled funds, PFICs, FX, futures on non-US
+  underlyings, **all options of any kind (Sprint 14)** — equity
+  options on US underlyings, Section 1256 broad-based index options
+  (SPX, NDX, RUT, VIX), and options on non-US underlyings, all
+  excluded — or **K-1 issuers (Sprint 14)**, any US-domestic
+  vehicle sending Schedule K-1 instead of 1099-DIV (MLPs, royalty
+  trusts, other publicly-traded partnerships not electing RIC /
+  C-corp treatment; BDCs structured as RICs that issue 1099-DIV
+  remain allowed) — is `fail` with failure reason
   `instrument-scope-breach`. The rail is inviolable; there is no
   remediation path inside the verdict. The submitting desk's
   Instrument Scope check should have caught it at intake; that the

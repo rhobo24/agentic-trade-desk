@@ -37,10 +37,19 @@ session starts from the same shared context.
   instruments; no ADRs, GDRs, or foreign ordinaries; no dual-listed shares
   whose primary listing is foreign; no US-listed ETFs with primarily
   foreign underlying holdings; no foreign-domiciled funds or PFICs; no FX;
-  no futures/options on non-US underlyings. Motivation: avoid foreign
-  withholding tax and any international tax-treatment complexity at
-  filing time. See the full exclusion list and per-desk enforcement in
-  `memory.md` (Confirmed Decisions and Sprint 13 Decisions).
+  no futures on non-US underlyings. **No options of any kind
+  (Sprint 14)** — neither equity options on US underlyings (SPY, QQQ,
+  AAPL, etc.) nor Section 1256 broad-based index options (SPX, NDX, RUT,
+  VIX) nor options on non-US underlyings. **No K-1 issuers (Sprint
+  14)** — any US-domestic vehicle that sends holders a Schedule K-1
+  instead of a 1099-DIV (MLPs, royalty trusts, other publicly-traded
+  partnerships that have not elected RIC / C-corp tax treatment). BDCs
+  structured as RICs (most BDCs — ARCC, MAIN, PSEC, etc.) issue
+  1099-DIV and remain allowed. Motivation: avoid foreign withholding
+  tax, K-1 / UBTI tax-filing complexity, and Section 1256
+  mark-to-market accounting on Form 6781. See the full exclusion list
+  and per-desk enforcement in `memory.md` (Confirmed Decisions, Sprint
+  13 Decisions, Sprint 14 Decisions).
 - **Mode-switch authority:** Only Russ can authorize **simulation → live**.
   Wolf retains unilateral authority to flatten **live → simulation** as a
   safety action and may *request* a return to live, but cannot grant it.

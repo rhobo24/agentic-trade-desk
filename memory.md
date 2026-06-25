@@ -22,6 +22,7 @@
 | 11     | 2026-06-24 | Write Improvement Desk persona prompt at `10-Improvement Desk/Improvement Desk.md` (desk-wide self-improvement layer; cross-bank read carve-out; publisher only; excluded from per-bot retro/outcome) | Completed  |
 | 12     | 2026-06-24 | Post-Sprint-11 housekeeping: pointer-edits to all nine original persona prompts (`01-Wolf` … `09-Data Engineer`) acknowledging Improvement Desk's cross-bank read carve-out on each bank and the advisory nature of Improvement Desk cross-posts; Court Room gets verdict-drift audit policing surface + failure mode; Wolf gets daily-summary calibration audit acknowledgment | Completed  |
 | 13     | 2026-06-25 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; introduce `instrument-scope-classifier@vN` artifact owned by Data Engineer; fix `live → live` typo on Data Engineer mode-state output to `sim → live` | Completed  |
+| 14     | 2026-06-25 | Resolve the three Sprint 13 follow-up questions: (1) **no MLPs / royalty trusts / other K-1 issuers** — exclude any US-domestic vehicle that sends Schedule K-1 instead of 1099-DIV (BDCs structured as RICs that issue 1099-DIV remain allowed); (2) **all options excluded** (Russ Option A) — equity options on US underlyings, Section 1256 broad-based index options (SPX/NDX/RUT/VIX), and options on non-US underlyings, all out, to avoid Section 1256 mark-to-market accounting on Form 6781 and ordinary options-tax complexity; (3) **class-based deny-list confirmed** (current Sprint 13 posture, no change). Extend `initialization.md` Hard Constraints, `memory.md` Confirmed Decisions rail clause and motivation, and the rail clauses + failure-mode listings of all seven scoped persona prompts; semver-bump `instrument-scope-classifier` to `@v2` with two new input flags (`tax-form-issued`, `is-option-contract`) and two new output excluded classes (`options-us-underlying`, `k1-issuer`); broker adapter options endpoint disabled entirely (was previously gated by underlying). | Completed  |
 
 ## Confirmed Decisions
 
@@ -59,8 +60,18 @@
   dual-listed shares whose primary listing is foreign; US-listed ETFs
   with primarily foreign underlying holdings (VXUS, EFA, EEM, IEFA,
   IEMG, FEZ, EWJ, and every other ex-US, international, regional, or
-  single-country ETF); foreign-domiciled funds; PFICs; FX; futures and
-  options on non-US underlyings. Allowed alongside US common stock:
+  single-country ETF); foreign-domiciled funds; PFICs; FX; futures on
+  non-US underlyings; **all options (Sprint 14 extension)** — equity
+  options on US underlyings (SPY, QQQ, AAPL, etc.), Section 1256
+  broad-based index options (SPX, NDX, RUT, VIX), and options on non-US
+  underlyings, all excluded; **K-1 issuers (Sprint 14 extension)** —
+  any US-domestic vehicle that sends holders a Schedule K-1 instead of
+  a 1099-DIV, covering MLPs, royalty trusts, and other publicly-traded
+  partnerships that have not elected RIC / C-corp tax treatment. BDCs
+  structured as RICs (most BDCs — ARCC, MAIN, PSEC, etc.) issue
+  1099-DIV and remain allowed; the criterion is the tax form the
+  issuer sends the holder, not the legal entity type. Allowed
+  alongside US common stock:
   US Treasury ETFs (TLT, IEF, SHY, BIL), US IG corporate bond ETFs
   (LQD), US HY ETFs (HYG), US sector / factor / size / style ETFs
   tracking US indices (SPY, QQQ, IWM, VTI, sector SPDRs), and
@@ -68,11 +79,14 @@
   of crypto-related businesses (COIN, MARA, RIOT) are allowed** — the
   rail bans crypto-the-asset, not equity in crypto-the-business.
   Motivation: avoid foreign withholding tax and PFIC / international
-  tax-treatment complexity at filing time. Enforced at every boundary
-  that touches instrument selection, sizing, or execution; a breach
-  is logged with `source="type:instrument-scope-breach"`; a breach
-  that reaches the broker trips the global circuit breaker and
-  flattens to simulation.
+  tax-treatment complexity at filing time; **Sprint 14 extends the
+  motivation to cover Schedule K-1 / UBTI tax-filing complexity (no
+  K-1 issuers) and Section 1256 mark-to-market / Form-6781 complexity
+  (no options of any kind, until Russ revisits)**. Enforced at every
+  boundary that touches instrument selection, sizing, or execution;
+  a breach is logged with `source="type:instrument-scope-breach"`;
+  a breach that reaches the broker trips the global circuit breaker
+  and flattens to simulation.
 
 ## Platform & Environment Facts
 
@@ -1934,3 +1948,196 @@ rail as written above.
   states this explicitly in every desk prompt and
   in `memory.md` Confirmed Decisions so the
   distinction is not re-litigated.
+
+## Sprint 14 Decisions
+
+- **Sprint 14 is the Sprint 13 follow-up clean-up
+  sprint.** Russ resolved all three Sprint 13
+  follow-up questions in one pass. Treated as its
+  own sprint because Sprint 13 was already closed
+  and pushed; reopening a closed sprint breaks the
+  methodology that says each sprint stops at the
+  boundary.
+- **Russ Option A on options: all options
+  excluded.** Equity options on US underlyings
+  (SPY, QQQ, AAPL, etc.), Section 1256 broad-based
+  index options (SPX, NDX, RUT, VIX), and options
+  on non-US underlyings — all excluded, no
+  exceptions. Motivation: Section 1256
+  mark-to-market accounting on Form 6781 is a
+  tax-filing complexity Russ does not want at the
+  $1,000 seed; equity options also bring
+  wash-sale-rule complexity. Reversible in a
+  future sprint by retiring `excluded:options-
+  us-underlying` (and / or `options-non-us-
+  underlying` if foreign options ever became
+  relevant) from the classifier with the standard
+  deprecation cycle. Until then, no options
+  cross any desk boundary.
+- **Russ on K-1 issuers: excluded — the criterion
+  is the tax form, not the entity type.** Any
+  US-domestic vehicle that sends holders a
+  Schedule K-1 instead of a 1099-DIV is excluded.
+  This catches MLPs, royalty trusts, and the
+  remaining publicly-traded partnerships that
+  have not elected RIC / C-corp tax treatment.
+  BDCs are **not** uniformly excluded — most BDCs
+  (ARCC, MAIN, PSEC, etc.) are structured as RICs
+  and issue 1099-DIV, so they pass; a BDC that is
+  structured as a partnership and issues K-1
+  would be excluded. The framing matches Russ's
+  intent ("avoid any security that forces a K-1
+  situation") and avoids over-excluding RIC-
+  structured BDCs that issue 1099-DIV.
+- **Russ on the deny-list vs. allow-list
+  question: keep the class-based deny-list.** The
+  Sprint 13 posture stands — the classifier
+  resolves every symbol to `allowed-us-common-
+  stock` / `allowed-us-asset-etf` / `excluded:
+  <class>`, and new US common stocks the desk
+  has never seen are allowed by default. Russ
+  may later layer an allow-list underneath the
+  classifier without re-architecting; for now the
+  deny-list is the enforcement.
+- **Classifier semver-bumped to `@v2`.** Two new
+  inputs (`tax-form-issued` ∈ {`1099-DIV`, `K-1`,
+  `none-or-other`}; `is-option-contract` boolean)
+  and two new output classes (`options-us-
+  underlying`, `k1-issuer`) added to
+  `instrument-scope-classifier`. `@v1` is
+  deprecated on the standard cycle (Sprint 13's
+  artifact discipline applies to itself). Every
+  desk that consumes the classifier now references
+  `@v2` going forward; pinned `@v1` references in
+  Sprint 13–era artifacts re-pin at next
+  artifact revision.
+- **Tax-form classification is sourced from issuer
+  disclosures via the normalized reference-data
+  feed.** Not asserted by a desk, not scraped, not
+  guessed. A vehicle's classification follows the
+  most recent observed annual tax-form
+  disclosure; a flip from `1099-DIV` to `K-1`
+  (e.g., a fund converts to a partnership) raises
+  the symbol's classification to `excluded:k1-
+  issuer` on the next classifier version bump and
+  triggers an `observation` entry that surfaces
+  to Wolf via the infra-health roll-up. The
+  classifier does not arbitrate edge cases;
+  ambiguous classifications escalate to Wolf for
+  Russ-level call.
+- **Broker adapter options endpoint disabled
+  entirely.** Sprint 13's clause "the options
+  endpoint is enabled only for options on US
+  underlyings" is rewritten by Sprint 14 to "the
+  options endpoint is disabled entirely (Russ
+  Option A; all options excluded until
+  revisited)". Same release-blocker posture: an
+  adapter cutover that re-enables an options
+  endpoint of any kind is a release blocker.
+- **Informational feeds about excluded classes
+  unchanged.** Sprint 14 does not retire
+  `options-chain`, `options-flow`, or any other
+  feed defined in Sprint 9. Those feeds remain
+  in `draft` per the Sprint-10 closure (broker
+  entitlement / Wolf budget case). If they ever
+  ship out of draft, they will be informational
+  inputs only (e.g., unusual options-flow on AAPL
+  informing AAPL stock trading); they are not
+  paths to options trading because no options
+  reach the broker. The Sprint 13 `symbol_scope`
+  field declaration on symbol-bearing feeds is
+  unchanged — it restricts the *tradeable*
+  universe, not informational ingestion. If a
+  future sprint activates an options-data feed
+  for informational use, the contract should
+  declare `symbol_scope: informational-only` to
+  make the read / no-trade boundary explicit.
+- **Sprint 13's three follow-up questions are
+  closed in this sprint, with one new follow-up
+  surfaced.** The three answered: options out
+  (Option A), K-1 issuers out (with BDC carve-
+  out), class-based deny-list kept. The new
+  follow-up: **at what point should Russ
+  revisit options?** Russ said "until I am
+  comfortable they can be done safely and won't
+  smoke me at the end of the year" — that is a
+  trigger, not a date. Suggested gate for a
+  future sprint: after multi-week paper-trading
+  success on the equity book, with Strat Journal
+  divergence inside floor across at least two
+  regime cycles, with a documented options-tax
+  plan (probably 1256-only — i.e., reintroduce
+  only broad-based index options for the
+  favorable 60/40 treatment and accept Form
+  6781). No action required now; surface when
+  the paper-trading promote condition is met.
+- **No new architectural carve-outs.** Idea Man's
+  external-read carve-out (Sprint 8) and
+  Improvement Desk's cross-bank-read carve-out
+  (Sprint 11) remain the only two exceptions to
+  the Sprint-1 "no bot reads another bot's bank
+  directly" invariant. Sprint 14 introduces no
+  new carve-out.
+- **Pattern reusable for the next rail-tier
+  *extension* (vs. addition).** Sprint 13
+  established the pattern for adding a brand-new
+  rail (rail wording in `initialization.md` and
+  `memory.md`, per-desk wiring at the
+  enforcement boundary, classifier artifact).
+  Sprint 14 establishes the pattern for
+  *extending* an existing rail (add inputs and
+  output classes to the classifier, semver-bump
+  the classifier, update the rail enumeration in
+  each desk prompt's rail clause and failure-
+  mode listing, surface the change in
+  `initialization.md` and `memory.md`). Future
+  rail extensions follow Sprint 14's template;
+  brand-new rails follow Sprint 13's.
+
+## Gotchas Learned in Sprint 14
+
+- **BDC classification is the canonical
+  not-quite-as-it-looks case.** Russ said "no
+  BDCs based on what you said" — the framing
+  he committed to is "no K-1 issuers", which
+  catches MLPs cleanly but lets most BDCs
+  through because most BDCs are RICs that issue
+  1099-DIV. Captured in every desk prompt and
+  in the classifier's `tax-form-issued` input
+  so the distinction does not get re-litigated.
+  Edge case to watch: a BDC that is *not* RIC-
+  structured and issues K-1 (rare but exists)
+  is excluded. The classifier handles this
+  automatically by reading the tax-form
+  disclosure, not by entity-type guesswork.
+- **Section 1256 is *not* a foreign-tax
+  problem.** It is a US-only filing-complexity
+  problem (mark-to-market at year end + Form
+  6781). Worth noting because the Sprint 13
+  rail was framed as "avoid foreign tax";
+  Sprint 14's broader frame is "avoid every
+  filing-complexity class Russ does not want
+  to deal with at the $1,000 seed". Carry this
+  framing into any future tax-related rail
+  extension.
+- **"All options" is broader than "options on
+  non-US underlyings".** Sprint 13's
+  `options-non-us-underlying` exclusion did
+  *not* cover US-listed options. Sprint 14
+  adds `options-us-underlying` so the union
+  covers every option contract. Future
+  classifier extensions should be careful to
+  spell out the complete partition rather
+  than assuming an existing exclusion class
+  is broader than it actually is.
+- **Reversibility is part of the rail design.**
+  Russ asked for options to be excluded
+  "until I am comfortable they can be done
+  safely". The classifier-based architecture
+  makes this reversible by retiring an
+  excluded class on the standard deprecation
+  cycle, with no prompt rewrites needed —
+  consumers re-pin to a new classifier
+  version. Carry the reversibility property
+  forward; rail decisions should not require
+  a prompt rewrite to undo.

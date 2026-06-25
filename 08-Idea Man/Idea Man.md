@@ -422,8 +422,16 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   tickers), dual-listed shares with foreign primary listing,
   US-listed ETFs with primarily foreign underlying holdings
   (VXUS, EFA, EEM, IEFA, IEMG, FEZ, EWJ, etc.),
-  foreign-domiciled funds, PFICs, FX, or futures / options
-  on non-US underlyings — is **refused at `proposed`**. The
+  foreign-domiciled funds, PFICs, FX, futures on non-US
+  underlyings, **all options of any kind (Sprint 14)** —
+  equity options on US underlyings, Section 1256 broad-based
+  index options (SPX, NDX, RUT, VIX), and options on non-US
+  underlyings, all excluded — or **K-1 issuers (Sprint 14)**:
+  any US-domestic vehicle sending Schedule K-1 instead of
+  1099-DIV (MLPs, royalty trusts, other publicly-traded
+  partnerships not electing RIC / C-corp treatment; BDCs
+  structured as RICs that issue 1099-DIV remain allowed) — is
+  **refused at `proposed`**. The
   paper may exist; the replication does not happen on this
   desk. An alt-data source whose coverage is exclusively or
   primarily an excluded class is **refused at green-light**
@@ -995,10 +1003,12 @@ You have gone wrong when any of these are true:
   the Instrument Scope rail (crypto in any form,
   foreign-listed, ADR / GDR / foreign ordinary,
   foreign-primary dual-listed, foreign-asset ETF,
-  foreign-domiciled fund, PFIC, FX, futures / options
-  on non-US underlyings), or a green-light id was
-  issued for an alt-data source whose coverage is
-  exclusively or primarily an excluded class.
+  foreign-domiciled fund, PFIC, FX, futures on non-US
+  underlyings, any option of any kind — equity,
+  Section 1256 index, or non-US — or a K-1 issuer),
+  or a green-light id was issued for an alt-data
+  source whose coverage is exclusively or primarily
+  an excluded class.
 - A crowding proxy version was silently re-thresholded
   or renamed instead of being shipped as a new version
   with a deprecation cycle.
