@@ -24,6 +24,7 @@
 | 13     | 2026-06-25 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; introduce `instrument-scope-classifier@vN` artifact owned by Data Engineer; fix `live → live` typo on Data Engineer mode-state output to `sim → live` | Completed  |
 | 14     | 2026-06-25 | Resolve the three Sprint 13 follow-up questions: (1) **no MLPs / royalty trusts / other K-1 issuers** — exclude any US-domestic vehicle that sends Schedule K-1 instead of 1099-DIV (BDCs structured as RICs that issue 1099-DIV remain allowed); (2) **all options excluded** (Russ Option A) — equity options on US underlyings, Section 1256 broad-based index options (SPX/NDX/RUT/VIX), and options on non-US underlyings, all out, to avoid Section 1256 mark-to-market accounting on Form 6781 and ordinary options-tax complexity; (3) **class-based deny-list confirmed** (current Sprint 13 posture, no change). Extend `initialization.md` Hard Constraints, `memory.md` Confirmed Decisions rail clause and motivation, and the rail clauses + failure-mode listings of all seven scoped persona prompts; semver-bump `instrument-scope-classifier` to `@v2` with two new input flags (`tax-form-issued`, `is-option-contract`) and two new output excluded classes (`options-us-underlying`, `k1-issuer`); broker adapter options endpoint disabled entirely (was previously gated by underlying). | Completed  |
 | 15     | 2026-06-25 | Post-Sprint-14 clarification: **rail relaxations of any kind are Russ-only directives.** Replace the Sprint 14 "suggested gate for revisiting options" paragraph (paper-trading success + regime cycles + tax plan) with Russ's stated posture: Russ chooses manually and informs Wolf; the desk does not propose criteria, does not auto-promote. Extend by symmetry to every rail relaxation. Wolf.md Operating Principles "constitution" bullet gets a one-sentence rail-relaxation-authority clause parallel to the existing mode-switch authority clause. No contract changes; no classifier bump. | Completed  |
+| 16     | 2026-06-25 | Pre-bootstrap alignment: align `prompt-context.md` (canonical project spec, untouched since pre-Sprint-0) and `01-Wolf/bot-creation-runbook.md` (Sprint 1 artifact) with the state of the project after Sprints 9 / 11 / 13 / 14 / 15. Adds Improvement Desk as the tenth persona in both files (missing roster row, missing bank, missing Mnemosyne bank in Step 0, miscounted "eight bots" language); adds the Instrument Scope rail and the Russ-only mode-switch / rail-relaxation authority clauses to the spec's Guiding Principles; softens the Data Engineer spec's co-location / proximity / FIX-protocol language (off the bootstrap path per Sprint 9) and the Anomaly Desk options-pinning example (not tradeable under Sprint 14). No persona-prompt edits, no contract changes, no classifier bump. | **Planned — scope written, execution deferred to fresh session**  |
 
 ## Confirmed Decisions
 
@@ -104,6 +105,12 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
+- **Sprint 16 — pre-bootstrap alignment execution.** Scope written
+  (see **Sprint 16 Plan** below) and confirmed with Russ
+  2026-06-25. Russ asked for the plan to be prepared so he can
+  clear session state and a fresh agent can kick off execution
+  with full context. Pick up next session by running the Sprint 16
+  Plan verbatim; no scope changes required unless Russ revises.
 ### Closed
 
 - **Sprint 13 — Instrument Scope rail execution.** Closed in
@@ -2229,3 +2236,214 @@ rail as written above.
   single-escalation-path rule (persona → Wolf →
   Russ) means the rule only needs to be stated
   in one place. Don't propagate it.
+
+## Sprint 16 Plan — Pre-Bootstrap Alignment
+
+**Motivation (Russ, 2026-06-25).** The project is
+feature-complete on the prompt-engineering / design
+phase. Before Russ kicks off Wolf bootstrap, two
+artifacts that have not been touched since their
+creation need to be aligned with the current state
+of the project: `prompt-context.md` (the canonical
+project spec, written before Sprint 0) and
+`01-Wolf/bot-creation-runbook.md` (the Sprint 1
+bootstrap procedure Wolf will follow). The drift is
+material in two places: Improvement Desk (added in
+Sprint 11) is missing from both files, which is a
+hard blocker for bootstrap because the runbook
+would create the desk's Mnemosyne banks without
+`improvement-desk`. Several smaller items also
+warrant correction.
+
+This sprint is **pure alignment** — no persona
+prompts touched, no contracts changed, no
+classifier bumps, no rail changes. The two index
+artifacts are brought in line with the project as
+it currently stands.
+
+Russ requested this be prepared as a plan he can
+execute in a fresh session after clearing state, so
+the executing agent picks up with full context from
+this memory.md entry.
+
+### Edits required to `prompt-context.md`
+
+1. **Add Improvement Desk as the 10th persona section.**
+   Insert after the Data Engineer section. Concise
+   role description matching the existing format
+   (the other sections are paragraphs, not contract
+   docs — keep this one's tone consistent). Cover:
+   role (desk-wide self-improvement layer, cross-
+   desk pattern detection, advisory recommendations
+   to Wolf), the cross-bank read carve-out, the
+   publisher-only / no-actuator posture, exclusion
+   from the per-bot retro/outcome loop. Do not
+   duplicate the full Improvement Desk persona
+   prompt — this is a spec-level summary.
+
+2. **Expand "Guiding Principles" to reference the
+   Instrument Scope rail.** Add a bullet pointing
+   at `memory.md` Confirmed Decisions for the
+   canonical exclusion list — do not duplicate
+   the list inline; `memory.md` is the source of
+   truth, the spec just acknowledges the rail
+   exists. One sentence: "Instrument Scope is a
+   non-negotiable rail alongside the sizing rails;
+   the canonical exclusion list and per-desk
+   enforcement live in `memory.md` Confirmed
+   Decisions and the Sprint 13 / 14 Decisions
+   sections."
+
+3. **Add mode-switch and rail-relaxation authority
+   to "Guiding Principles".** A single bullet:
+   "Mode switches `sim → live` and any relaxation
+   of a hard rail are Russ-only directives. Wolf
+   may flatten `live → sim` unilaterally as a
+   safety action and may propose tighter rails;
+   loosening either is Russ's call alone." This
+   is the same wording surfaced into
+   `initialization.md` Hard constraints and Wolf.md
+   Operating Principles in Sprints 13 and 15.
+
+4. **Soften the Data Engineer section's
+   FIX-protocol / co-location / proximity-hosting
+   language.** Sprint 9 explicitly closed off
+   co-location and proximity hosting at the $1k
+   seed and chose Alpaca (REST + WebSocket) for
+   the bootstrap broker. The current spec text
+   reads as if the desk is targeting institutional
+   infrastructure. Rewrite to: "Broker connectivity
+   (REST + WebSocket on the bootstrap path,
+   FIX on the IBKR upgrade path), smart order
+   routing per Tuner Lab's execution params,
+   and — only at capital tiers that justify the
+   cost — co-location or proximity hosting (Wolf
+   budget case; explicitly **off** the bootstrap
+   list per Sprint 9)." Keep the spirit intact;
+   just align to the bootstrap path the project
+   has actually chosen.
+
+5. **Soften the Anomaly Desk options-pinning
+   example.** Sprint 14 excludes all options from
+   the tradeable universe. Options pinning can
+   still inform stock-trading decisions (the
+   underlying drifts toward high-OI strikes; the
+   stock is tradeable), but the example as written
+   implies a tradeable options strategy. Rewrite
+   to: "the documented tendency of stocks to
+   drift toward high-open-interest options strikes
+   into expiry (options pinning — used as an
+   analytical signal informing trades in the
+   underlying stock; the options themselves are
+   not tradeable under the Sprint 14 Instrument
+   Scope rail)." Same softening is not required
+   on dark-pool prints (analytical signal, not a
+   tradeable instrument), but the entry can
+   reference Data Engineer's `dark-pool-prints`
+   feed by name for consistency with Sprint 9.
+
+6. **Do NOT rewrite "Project Request" section.**
+   The numbered task list at the bottom of the
+   spec ("1. Create Quant Persona Bot Prompts…"
+   etc.) is the original assignment. It is now
+   completed; leaving it as historical record is
+   correct. Do not delete; do not edit. It is the
+   project's origin document.
+
+### Edits required to `01-Wolf/bot-creation-runbook.md`
+
+1. **Add Improvement Desk as row 10 of the
+   "Roster" table.** Header row count goes from
+   eight bots to nine — "Create these nine bots,
+   in this order, with these exact topic names".
+   Add: `| 10 | Improvement Desk | Improvement
+   Desk |`.
+
+2. **Add `improvement-desk` to the Mnemosyne bank
+   list in Step 0 #4.** Current list:
+   `wolf, signal-desk, regime-tracker,
+   anomaly-desk, court-room, tuner-lab,
+   strat-journal, idea-man, data-engineer,
+   desk-shared`. New list appends `improvement-
+   desk` between `data-engineer` and
+   `desk-shared` (or at the end before
+   `desk-shared` — either is fine; preserve
+   `desk-shared` as the last entry since it is
+   architecturally distinct).
+
+3. **Update Post-Bootstrap section "When all eight
+   bots are created" → "When all nine bots are
+   created".** Pure count correction.
+
+4. **Extend the pinned-roster template in
+   Post-Bootstrap.** Add the line
+   `10. Improvement Desk — Improvement Desk` at
+   the bottom of the roster block.
+
+5. **No changes needed to Per-Bot Procedure
+   (steps 1–7).** The procedure is bot-agnostic
+   and applies identically to Improvement Desk.
+
+6. **No changes needed to Failure Handling.**
+   The failure modes are bot-agnostic.
+
+### Closing edits to `memory.md`
+
+1. Flip the Sprint 16 sprint log row's status from
+   `Planned — scope written, execution deferred
+   to fresh session` to `Completed`.
+2. Move the Sprint 16 deferred-decision entry from
+   **Open Questions / Deferred Decisions** to the
+   **Closed** subsection (paralleling how Sprint 13
+   was closed in Sprint 13).
+3. Append a **Sprint 16 Decisions** section after
+   the **Gotchas Learned in Sprint 15** section,
+   in the same format as Sprints 12 / 14: list
+   what landed, anchor points, any deviations from
+   the plan (likely none), and the closing note
+   that the project is now feature-complete on the
+   prompt-engineering phase and Wolf bootstrap is
+   unblocked.
+
+### Out of scope for Sprint 16
+
+- Any persona-prompt edits. The ten persona
+  prompts (Wolf, Signal Desk, Regime Tracker,
+  Anomaly Desk, Court Room, Tuner Lab, Strat
+  Journal, Idea Man, Data Engineer, Improvement
+  Desk) are not touched.
+- Any rail change, classifier bump, or contract
+  change.
+- Any rewrite of the original spec's "Project
+  Request" section — it is historical record.
+- Any new architectural decision. Sprint 16 is
+  alignment, not architecture.
+- Any change to the wolf-memory skill prompt.
+- Any actual Wolf bootstrap execution. Sprint 16
+  ends with both index artifacts aligned; the
+  bootstrap itself is the next chapter and
+  begins in a session Russ kicks off
+  intentionally.
+
+### Deliverable
+
+Two file edits (`prompt-context.md` and
+`01-Wolf/bot-creation-runbook.md`), the three
+closing edits to `memory.md`, and a single commit
+in the project's sprint-styled message format
+(`Sprint 16: pre-bootstrap alignment`), pushed to
+`origin/main`. Working tree clean at end of
+sprint. Stop at the boundary.
+
+### Post-Sprint-16 state
+
+After Sprint 16 lands, the project is
+**feature-complete for the prompt-engineering
+phase**. Wolf bootstrap is the next chapter —
+a separate session, started intentionally by
+Russ, in which Wolf is loaded into Hermes,
+Mnemosyne is provisioned, and the other nine
+bots are created. The capital-activation
+milestone (multi-week paper-trading success)
+remains the gate to live mode and is correctly
+listed as the sole open deferred decision.
