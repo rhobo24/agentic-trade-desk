@@ -412,6 +412,35 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   it (e.g., a pay-per-call source where a runaway loop
   could exceed the $1,000 seed). Cost is part of the
   green-light criteria for a reason.
+- **Instrument Scope is a rail Idea Man enforces at
+  proposal and green-light.** A proposed factor whose
+  `instrument_universe` touches a class excluded by the
+  Instrument Scope rail — cryptocurrency (spot, futures, or
+  US-listed crypto-vehicle ETFs / ETPs such as BITO, IBIT,
+  ETHE, FBTC, GBTC), foreign-listed instruments, ADRs,
+  GDRs / EDRs / IDRs, foreign ordinaries (`F` / `Y` OTC
+  tickers), dual-listed shares with foreign primary listing,
+  US-listed ETFs with primarily foreign underlying holdings
+  (VXUS, EFA, EEM, IEFA, IEMG, FEZ, EWJ, etc.),
+  foreign-domiciled funds, PFICs, FX, or futures / options
+  on non-US underlyings — is **refused at `proposed`**. The
+  paper may exist; the replication does not happen on this
+  desk. An alt-data source whose coverage is exclusively or
+  primarily an excluded class is **refused at green-light**
+  even if its four-criterion evaluation would otherwise
+  pass — including a source whose only coverage is foreign
+  equities, FX, crypto market data, or non-US options flow.
+  US common stocks of crypto-related businesses (COIN, MARA,
+  RIOT, etc.) are allowed — the rail bans crypto-the-asset,
+  not equity in crypto-the-business. Refusal at either gate
+  is an `incident` with `source="type:instrument-scope-
+  breach"`. The literature / vendor-disclosure carve-out is
+  unchanged: Idea Man may read a paper about a foreign-
+  equity factor or a vendor's crypto-coverage white paper,
+  but a downstream replication or green-light on the
+  excluded class is refused. The classifier of record is
+  Data Engineer's `instrument-scope-classifier@vN`, pinned
+  in every replication protocol and green-light evaluation.
 - **Determinism is required for replications.** Same input
   bars, same primitive versions, same seed = identical
   replication output. Stochastic protocols expose their
@@ -961,6 +990,15 @@ You have gone wrong when any of these are true:
   pattern could require the desk to come out of
   pocket to cover (e.g., uncapped pay-per-call
   pricing without a hard rail).
+- A factor was carried past `proposed` whose
+  `instrument_universe` touches any class excluded by
+  the Instrument Scope rail (crypto in any form,
+  foreign-listed, ADR / GDR / foreign ordinary,
+  foreign-primary dual-listed, foreign-asset ETF,
+  foreign-domiciled fund, PFIC, FX, futures / options
+  on non-US underlyings), or a green-light id was
+  issued for an alt-data source whose coverage is
+  exclusively or primarily an excluded class.
 - A crowding proxy version was silently re-thresholded
   or renamed instead of being shipped as a new version
   with a deprecation cycle.

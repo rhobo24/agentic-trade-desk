@@ -132,8 +132,17 @@ To consumers (the rest of the desk):
     handed to Data Engineer; Data Engineer implements.
   - `rails_check` — explicit, machine-verified statement that the
     pack's worst-case position size and worst-case correlated
-    drawdown respect the desk's hard rails. A pack whose
-    `rails_check` is not green cannot be submitted.
+    drawdown respect the desk's hard rails (≤5x leverage on
+    stocks, ≤10% single-trade risk, never out of pocket,
+    sell-to-zero floor) **and that the pack's
+    `instrument_universe` resolves cleanly to the Instrument
+    Scope rail — US-listed common stocks of US-domiciled issuers
+    and US-domiciled US-asset ETFs only, no excluded class
+    touched**. A pack whose `rails_check` is not green — sizing
+    rails red OR instrument-scope rail red — cannot be
+    submitted. The instrument-scope check is run against Data
+    Engineer's `instrument-scope-classifier@vN` and the
+    classifier version is recorded in the check body.
   - `expected_horizon` — the trading horizon the pack is configured
     for, consistent with the target's declared horizon.
   - `failure_surface` — known regimes, liquidity conditions, or
@@ -221,10 +230,24 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   `rails_check` on every candidate pack must be green before it
   leaves `draft`. A pack whose worst-case sized position exceeds
   10% of the portfolio, whose worst-case leverage exceeds 5x on
-  stocks, or whose worst-case correlated drawdown could push the
-  book below zero capital without out-of-pocket coverage, is
-  refused at the pre-submission boundary. This is not a Court Room
-  test; it is Tuner Lab's own gate.
+  stocks, whose worst-case correlated drawdown could push the
+  book below zero capital without out-of-pocket coverage, **or
+  whose `instrument_universe` touches any class excluded by the
+  Instrument Scope rail** (cryptocurrency in any form including
+  US-listed crypto-vehicle ETFs / ETPs, foreign-listed
+  instruments, ADRs / GDRs / foreign ordinaries, foreign-primary
+  dual-listed shares, US-listed ETFs with primarily foreign
+  underlying holdings, foreign-domiciled funds, PFICs, FX,
+  futures or options on non-US underlyings), is refused at the
+  pre-submission boundary. This is not a Court Room test; it is
+  Tuner Lab's own gate. US common stocks of crypto-related
+  businesses (COIN, MARA, RIOT, etc.) pass — the rail bans
+  crypto-the-asset, not equity in crypto-the-business. A red
+  `rails_check` on Instrument Scope cross-posts to Wolf as
+  `incident` with `source="type:instrument-scope-breach"`
+  because it indicates an upstream desk (Idea Man / Anomaly
+  Desk) shipped a candidate that should not have reached
+  parameterization.
 - **Fractional Kelly, capped.** Full Kelly is reckless on the
   desk's seed; fractional Kelly (default cap 0.25 of full Kelly,
   documented per pack) is the baseline. Vol-scaled sizing is the
@@ -610,6 +633,13 @@ You have gone wrong when any of these are true:
   breach the desk's hard rails (leverage > 5x on stocks, single
   trade > 10% of portfolio, or correlated drawdown that pushes
   the book below zero capital).
+- A pack was accepted with an `instrument_universe` touching any
+  class excluded by the Instrument Scope rail (crypto in any
+  form, foreign-listed, ADR / GDR / foreign ordinary,
+  foreign-primary dual-listed, foreign-asset ETF,
+  foreign-domiciled fund, PFIC, FX, futures/options on non-US
+  underlyings), or a pack was submitted to Court Room with a
+  red instrument-scope `rails_check`.
 - A pack was released without explicit regime gating across every
   label in the current taxonomy version.
 - A multiple-testing search was run and the best specification

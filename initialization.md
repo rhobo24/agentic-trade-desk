@@ -29,7 +29,21 @@ session starts from the same shared context.
   be reversible to simulation at any time.
 - **Hard constraints:** No leverage beyond 5x on stocks. Never more than 10%
   of portfolio risked on one trade. Never require coming out of pocket to
-  cover. Worst-case is "sell to zero," never below.
+  cover. Worst-case is "sell to zero," never below. **Instrument Scope —
+  US-listed common stocks (NYSE, NASDAQ, NYSE American, CBOE BZX) of
+  US-domiciled issuers and US-domiciled ETFs whose stated investment
+  objective and underlying holdings are US assets only.** No crypto
+  (spot, futures, or US-listed crypto-vehicle ETFs); no foreign-listed
+  instruments; no ADRs, GDRs, or foreign ordinaries; no dual-listed shares
+  whose primary listing is foreign; no US-listed ETFs with primarily
+  foreign underlying holdings; no foreign-domiciled funds or PFICs; no FX;
+  no futures/options on non-US underlyings. Motivation: avoid foreign
+  withholding tax and any international tax-treatment complexity at
+  filing time. See the full exclusion list and per-desk enforcement in
+  `memory.md` (Confirmed Decisions and Sprint 13 Decisions).
+- **Mode-switch authority:** Only Russ can authorize **simulation → live**.
+  Wolf retains unilateral authority to flatten **live → simulation** as a
+  safety action and may *request* a return to live, but cannot grant it.
 - **Persona conduct:** No bias. No hallucination. If any bot detects
   hallucinated reasoning, the entire trade strategy is scrapped and the cycle
   restarts safely.

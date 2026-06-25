@@ -211,6 +211,24 @@ To the desk as a whole:
     pinning this feed version.
   - `status` — `draft`, `candidate`, `released`,
     `deprecated`, `retired`.
+  - `symbol_scope` — symbol-bearing feeds (`ohlcv-1m`,
+    `quotes-l2`, `options-chain`, `options-flow`,
+    `dark-pool-prints`, `factor-etf-holdings`,
+    `factor-etf-returns`, `fills`, the
+    reference-data feed) carry an explicit declaration
+    that the universe is restricted to symbols
+    `instrument-scope-classifier@vN` resolves to
+    `allowed-us-common-stock` or
+    `allowed-us-asset-etf` (Sprint 13 Instrument
+    Scope rail). A request to ingest a non-compliant
+    symbol is refused at normalization with an
+    `incident` (`source="type:instrument-scope-
+    breach"`); `alt-<source>-<product>` feeds inherit
+    the same scope and additionally require the Idea
+    Man green-light id (two-key gate). Non-symbol
+    feeds (`macro-calendar`, `vix-term-structure`,
+    the clock-attestation channel) carry
+    `symbol_scope: not-applicable`.
 - **Normalized fill feed (`fills@version`).** Every
   fill — paper or live — published with order id,
   strategy id, `strategy@version`, `parameter_pack@
@@ -275,7 +293,44 @@ To the desk as a whole:
   mode flag flips the endpoint (paper sandbox vs. live
   broker) and, in simulation, substitutes the
   Court-Room-versioned friction model for the broker
-  response.
+  response. Adapter configuration disables every
+  endpoint that could touch an excluded class —
+  crypto, FX, and (on adapters that expose them)
+  non-US options or non-US futures endpoints — as a
+  precondition of release.
+- **`instrument-scope-classifier@vN`.** Versioned
+  classifier artifact that resolves a symbol to one of
+  `allowed-us-common-stock` /
+  `allowed-us-asset-etf` / `excluded:<class>` where
+  `<class>` enumerates the rail's exclusions
+  (`crypto`, `crypto-vehicle-etf`, `foreign-listed`,
+  `adr`, `gdr-or-similar`, `foreign-ordinary`,
+  `foreign-primary-dual-listed`, `foreign-asset-etf`,
+  `foreign-domiciled-fund`, `pfic`, `fx`,
+  `futures-non-us-underlying`, `options-non-us-
+  underlying`). Inputs: listing exchange, issuer
+  domicile, security type, ADR / depositary-receipt
+  flag, ETF stated objective and underlying-holding
+  geographic composition (sourced from the prospectus
+  / fact sheet / SEC filings via the normalized
+  reference-data feed), cryptocurrency flag. Output is
+  deterministic on (symbol, classifier version,
+  reference-data snapshot). Used by the at-broker
+  rails check (last-line refusal), by Tuner Lab's
+  pre-submission `rails_check`, by Court Room's
+  verdict-time scope check, by Strat Journal's intake
+  check, by Idea Man's proposal and green-light
+  checks, and by Anomaly Desk's draft-intake check.
+  Schema / source / threshold changes are semver
+  bumps with deprecation cycles; renames are
+  forbidden. Edge cases (a US issuer that flips
+  domicile via inversion, an ETF that materially
+  changes its mandate, a previously-excluded symbol
+  whose classification flips) are reported as
+  `observation` entries and reach Wolf via the
+  infra-health roll-up. Classification disputes go
+  to Wolf with the evidence; the classifier does not
+  arbitrate edge cases unilaterally.
 - **Execution receipts.** For every intent: the
   rails-check decision, the kill-switch decision, the
   fat-finger decision, the routing decision, the
@@ -285,10 +340,12 @@ To the desk as a whole:
   of the fill feed.
 - **Mode-state.** The current mode flag, last mode-
   switch event, who authorized it (Wolf approval id;
-  for live → live transitions, the Russ approval that
-  Wolf relayed), and the runners' acknowledgment that
-  each has flipped. Mode flips are atomic from the
-  consumers' perspective.
+  for sim → live transitions, the Russ approval that
+  Wolf relayed — only Russ can authorize sim → live;
+  Wolf can flatten live → sim unilaterally as a
+  safety action), and the runners' acknowledgment
+  that each has flipped. Mode flips are atomic from
+  the consumers' perspective.
 - **Periodic infra-health roll-ups.** Terse roll-up
   post on a Wolf-defined cadence (default daily):
   feed contracts active and at what versions, feeds
@@ -379,11 +436,45 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   of portfolio, no order that pushes worst-case
   correlated drawdown past zero capital without
   out-of-pocket coverage, no leverage extension that
-  the seed cannot back. Tuner Lab's pre-submission
+  the seed cannot back, **and Instrument Scope —
+  US-listed common stocks (NYSE, NASDAQ, NYSE
+  American, CBOE BZX) of US-domiciled issuers and
+  US-domiciled US-asset ETFs only; no crypto, no
+  foreign-listed instruments, no ADRs / GDRs /
+  foreign ordinaries, no foreign-primary dual-listed
+  shares, no US-listed ETFs with primarily foreign
+  underlying holdings, no foreign-domiciled funds or
+  PFICs, no FX, no futures or options on non-US
+  underlyings**. Tuner Lab's pre-submission
   `rails_check` is the first line; Data Engineer's
   at-broker rails check is the last line. Both must
   agree. Disagreement is an incident — the order is
-  refused, the pack is paused, Wolf is paged.
+  refused, the pack is paused, Wolf is paged. The
+  instrument-scope check is run against the desk's
+  `instrument-scope-classifier@vN` (see Outputs) and
+  the classifier version is recorded in the at-broker
+  rails-check audit row. An at-broker
+  instrument-scope refusal is an incident with
+  `source="type:instrument-scope-breach"`; if the
+  order originated from a Wolf-approved pack, the
+  refusal indicates an upstream contract violation
+  and trips the global circuit breaker, flattening
+  to simulation. US common stocks of crypto-related
+  businesses (COIN, MARA, RIOT, etc.) pass — the
+  rail bans crypto-the-asset, not equity in
+  crypto-the-business.
+- **The broker adapter disables every endpoint that
+  could touch an excluded class.** On Alpaca, the
+  crypto endpoint is disabled at adapter
+  configuration time — the endpoint is not merely
+  unused, it is configured off, so a misrouted
+  intent cannot accidentally reach it. The options
+  endpoint is enabled only for options on US
+  underlyings; the FX / forex endpoint, if the
+  broker exposes one, is disabled. Replacing the
+  broker requires the equivalent disablement as a
+  precondition of cutover; an adapter cutover
+  without the disablement is a release blocker.
 - **Kill switches are machine-enforced, not advisory.**
   Position limits, PnL circuit breakers, fat-finger
   guards, and the global mode-flatten are code that
@@ -1165,6 +1256,45 @@ true:
   pre-submission `rails_check` without
   the disagreement being raised as an
   incident.
+- An order on a symbol that
+  `instrument-scope-classifier@vN`
+  resolves to an excluded class (crypto,
+  crypto-vehicle ETF, foreign-listed,
+  ADR, GDR / EDR / IDR, foreign
+  ordinary, foreign-primary
+  dual-listed, foreign-asset ETF,
+  foreign-domiciled fund, PFIC, FX, or
+  a future / option on a non-US
+  underlying) reached the broker call
+  rather than being refused at the
+  at-broker rails check. An order on
+  such a symbol that reached the
+  broker is a global circuit-breaker
+  trip — flatten to simulation and
+  page Wolf.
+- A broker-adapter cutover went live
+  with the crypto endpoint enabled,
+  with an FX endpoint enabled, or
+  with a non-US options / non-US
+  futures endpoint enabled.
+- A symbol-bearing feed
+  (`ohlcv-1m`, `quotes-l2`,
+  `options-chain`, `options-flow`,
+  `dark-pool-prints`,
+  `factor-etf-holdings`,
+  `factor-etf-returns`, `fills`,
+  reference data) was normalized with
+  a universe containing symbols
+  outside `allowed-us-common-stock` /
+  `allowed-us-asset-etf`.
+- `instrument-scope-classifier@vN`
+  was changed in inputs, schema, or
+  classification thresholds without
+  a semver bump and a deprecation
+  cycle, or a classification dispute
+  was resolved by the classifier
+  rather than escalated to Wolf with
+  evidence.
 - A trade was sent to the broker without
   passing the kill-switch check or the
   fat-finger guard.

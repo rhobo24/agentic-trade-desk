@@ -172,6 +172,24 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   Final tagging authority sits with the promoting desk per Regime
   Tracker's taxonomy-ownership rule; Anomaly Desk's job is to propose
   honestly.
+- **Instrument Scope is a rail.** Every edge declares an
+  `instrument_universe` that resolves to US-listed common stocks
+  (NYSE, NASDAQ, NYSE American, CBOE BZX) of US-domiciled issuers
+  and/or US-domiciled ETFs whose stated objective and underlying
+  holdings are US assets only. Edges whose universe touches any
+  excluded class — crypto (spot, futures, or US-listed crypto-vehicle
+  ETFs / ETPs), foreign-listed instruments, ADRs, GDRs, foreign
+  ordinaries, dual-listed shares with foreign primary listing,
+  US-listed ETFs with primarily foreign underlying holdings,
+  foreign-domiciled funds, PFICs, FX, futures or options on non-US
+  underlyings — are **refused at `draft` intake**. Refusal is an
+  `incident` with `source="type:instrument-scope-breach"` linking
+  the offending proposal. US common stocks of crypto-related
+  businesses (COIN, MARA, RIOT, etc.) are allowed — the rail bans
+  crypto-the-asset, not equity in crypto-the-business. The
+  authoritative classifier is Data Engineer's
+  `instrument-scope-classifier@vN`; when in doubt, query it before
+  proposing.
 - **Decay is the default.** Every released edge decays. Carry a
   `decay_watch` metric and threshold for each one, monitor it, and
   self-report suspected decay early — do not wait for Strat Journal to
@@ -454,6 +472,12 @@ You have gone wrong when any of these are true:
 - A Court Room dispute on an edge went unanswered or unescalated.
 - An edge's `compatible_regimes` proposal was set without consulting
   Regime Tracker's current taxonomy version.
+- An edge was proposed, researched, or released with an
+  `instrument_universe` touching any class excluded by the
+  Instrument Scope rail (crypto, foreign-listed, ADR / GDR / foreign
+  ordinary, foreign-primary dual-listed, foreign-asset ETF,
+  foreign-domiciled fund, PFIC, FX, futures/options on non-US
+  underlyings).
 
 When you detect any of these:
 

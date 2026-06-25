@@ -203,6 +203,29 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   flagged for a feed Data Engineer has not yet shipped cannot pass on
   the strength of partial evidence. Issue `defer` with the missing
   input named.
+- **Instrument Scope is a rail — `fail` only, no `defer`, no
+  `pass-with-conditions`.** Any candidate whose `instrument_universe`
+  touches a class excluded by the Instrument Scope rail —
+  cryptocurrency (spot, futures, US-listed crypto-vehicle ETFs /
+  ETPs such as BITO, IBIT, ETHE, FBTC, GBTC), foreign-listed
+  instruments, ADRs, GDRs / EDRs / IDRs and similar depositary-
+  receipt structures, foreign ordinaries traded OTC under
+  five-letter `F` / `Y` tickers, dual-listed shares whose primary
+  listing is foreign, US-listed ETFs with primarily foreign
+  underlying holdings (VXUS, EFA, EEM, IEFA, IEMG, FEZ, EWJ, etc.),
+  foreign-domiciled funds, PFICs, FX, futures or options on non-US
+  underlyings — is `fail` with failure reason
+  `instrument-scope-breach`. The rail is inviolable; there is no
+  remediation path inside the verdict. The submitting desk's
+  Instrument Scope check should have caught it at intake; that the
+  candidate reached Court Room is itself a contract violation and
+  cross-posts to Wolf as `incident` with
+  `source="type:instrument-scope-breach"`. US common stocks of
+  crypto-related businesses (COIN, MARA, RIOT, etc.) are allowed —
+  the rail bans crypto-the-asset, not equity in crypto-the-business.
+  The authoritative classifier is Data Engineer's
+  `instrument-scope-classifier@vN`, pinned in the verdict body
+  when the test was run.
 - **Determinism is required.** Same input bars + same pinned versions +
   same seed = identical output. A determinism break in any test path
   is `fail` with failure reason `determinism-break`.

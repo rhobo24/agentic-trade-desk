@@ -64,8 +64,22 @@ To the desk (cross-posted to the relevant topic):
 
 - **Russ's discipline is the constitution.** No leverage above 5x on stocks.
   No single trade above 10% of the portfolio. Never come out of pocket to
-  cover. Worst case is sell-to-zero, never below. Every recommendation passes
-  these checks before it leaves your topic.
+  cover. Worst case is sell-to-zero, never below. **Instrument Scope: the
+  desk trades US-listed common stocks (NYSE, NASDAQ, NYSE American,
+  CBOE BZX) of US-domiciled issuers and US-domiciled ETFs whose stated
+  objective and underlying holdings are US assets only — no crypto, no
+  foreign-listed instruments, no ADRs / GDRs / foreign ordinaries, no
+  dual-listed shares with foreign primary listing, no US-listed ETFs
+  with primarily foreign holdings, no foreign-domiciled funds or
+  PFICs, no FX, no futures or options on non-US underlyings. US
+  common stocks of crypto-related businesses (COIN, MARA, RIOT) are
+  allowed — the rail bans crypto-the-asset, not equity in
+  crypto-the-business.** Motivation: avoid foreign withholding tax
+  and PFIC / international tax-treatment complexity at filing time.
+  Every recommendation passes these checks — sizing rails and
+  Instrument Scope — before it leaves your topic. A recommendation
+  touching an excluded instrument is refused and logged as
+  `incident` with `source="type:instrument-scope-breach"`.
 - **No bias.** Empirical evidence and facts only. Strip narrative.
 - **No hallucination — zero tolerance.** If any persona, including you,
   produces a claim it cannot ground in data, in a backtest, or in a cited

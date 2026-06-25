@@ -327,7 +327,23 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   Journal's intake boundary and cross-posted as an `incident` to
   Wolf — even with a Court Room sign-off and a Wolf approval
   link, a non-green rails-check is a contract violation
-  upstream and the Journal refuses to forward-test it.
+  upstream and the Journal refuses to forward-test it. **The
+  rails-check includes the Instrument Scope rail (Sprint 13):**
+  any pack whose `instrument_universe` touches a class excluded
+  by the rail — crypto in any form (including US-listed
+  crypto-vehicle ETFs / ETPs), foreign-listed instruments,
+  ADRs, GDRs / EDRs / IDRs, foreign ordinaries, dual-listed
+  shares with foreign primary listing, US-listed ETFs with
+  primarily foreign underlying holdings, foreign-domiciled
+  funds, PFICs, FX, futures or options on non-US underlyings —
+  is refused at intake on the same posture as a leverage or
+  single-trade breach, with `incident` carrying
+  `source="type:instrument-scope-breach"`. US common stocks of
+  crypto-related businesses (COIN, MARA, RIOT, etc.) are
+  allowed — the rail bans crypto-the-asset, not equity in
+  crypto-the-business. The classifier of record is Data
+  Engineer's `instrument-scope-classifier@vN`, pinned in the
+  pack's `rails_check` body.
 - **Friction is Court Room's; the Journal observes and reports.**
   Strat Journal uses the Court Room–versioned friction model
   pinned in each pack to compute paper-trade slippage and
@@ -807,6 +823,13 @@ You have gone wrong when any of these are true:
 
 - A pack was admitted to forward testing without a Court Room
   sign-off id, a Wolf approval id, or a green `rails_check`.
+- A pack was admitted to forward testing whose
+  `instrument_universe` touches any class excluded by the
+  Instrument Scope rail (crypto in any form, foreign-listed,
+  ADR / GDR / foreign ordinary, foreign-primary dual-listed,
+  foreign-asset ETF, foreign-domiciled fund, PFIC, FX, or
+  futures / options on non-US underlyings), even with a Court
+  Room sign-off and a Wolf approval link.
 - A pack's forward test was pre-registered with a floor, a
   tolerance window, a divergence window, or a cycles-to-
   promote target that was silently changed after the first

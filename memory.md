@@ -21,7 +21,7 @@
 | 10     | 2026-06-24 | Post-Sprint-9 housekeeping: revalidate Signal Desk / Regime Tracker / Strat Journal / Idea Man against Data Engineer's shipped feed contracts; close broker / market-data deferred decision; close associated Open Questions | Completed  |
 | 11     | 2026-06-24 | Write Improvement Desk persona prompt at `10-Improvement Desk/Improvement Desk.md` (desk-wide self-improvement layer; cross-bank read carve-out; publisher only; excluded from per-bot retro/outcome) | Completed  |
 | 12     | 2026-06-24 | Post-Sprint-11 housekeeping: pointer-edits to all nine original persona prompts (`01-Wolf` … `09-Data Engineer`) acknowledging Improvement Desk's cross-bank read carve-out on each bank and the advisory nature of Improvement Desk cross-posts; Court Room gets verdict-drift audit policing surface + failure mode; Wolf gets daily-summary calibration audit acknowledgment | Completed  |
-| 13     | 2026-06-24 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; fix `live → live` typo on `09-Data Engineer/Data Engineer.md:288` to `sim → live` | **Planned — scope written, execution deferred**  |
+| 13     | 2026-06-25 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; introduce `instrument-scope-classifier@vN` artifact owned by Data Engineer; fix `live → live` typo on Data Engineer mode-state output to `sim → live` | Completed  |
 
 ## Confirmed Decisions
 
@@ -40,6 +40,39 @@
   mode once safe. Reverting to simulation is a first-class capability — every
   bot must behave identically in both modes except for the final execution
   step.
+- **Mode-switch authority (reaffirmed Sprint 13):** Only Russ can
+  authorize **simulation → live**. Wolf retains unilateral authority to
+  flatten **live → simulation** as a safety action and may *request* a
+  return to live, but cannot grant it. Already wired into `01-Wolf/
+  Wolf.md` Mode Awareness and `09-Data Engineer/Data Engineer.md`
+  mode-state artifact; Sprint 13 reconfirmed and surfaced into
+  `initialization.md`.
+- **Instrument Scope (Sprint 13).** The desk trades **US-listed common
+  stocks** (NYSE, NASDAQ, NYSE American, CBOE BZX) of US-domiciled
+  issuers, and **US-domiciled ETFs whose stated investment objective and
+  underlying holdings are US assets only**. Treated as a non-negotiable
+  rail alongside the four sizing rails. Excluded: cryptocurrency
+  (spot, futures, US-listed crypto-vehicle ETFs / ETPs such as BITO,
+  IBIT, ETHE, FBTC, GBTC); foreign-listed instruments; ADRs; GDRs,
+  EDRs, IDRs, and similar depositary-receipt structures; foreign
+  ordinaries traded OTC under five-letter tickers ending in `F` or `Y`;
+  dual-listed shares whose primary listing is foreign; US-listed ETFs
+  with primarily foreign underlying holdings (VXUS, EFA, EEM, IEFA,
+  IEMG, FEZ, EWJ, and every other ex-US, international, regional, or
+  single-country ETF); foreign-domiciled funds; PFICs; FX; futures and
+  options on non-US underlyings. Allowed alongside US common stock:
+  US Treasury ETFs (TLT, IEF, SHY, BIL), US IG corporate bond ETFs
+  (LQD), US HY ETFs (HYG), US sector / factor / size / style ETFs
+  tracking US indices (SPY, QQQ, IWM, VTI, sector SPDRs), and
+  US-domiciled REIT ETFs holding US real estate. **US common stocks
+  of crypto-related businesses (COIN, MARA, RIOT) are allowed** — the
+  rail bans crypto-the-asset, not equity in crypto-the-business.
+  Motivation: avoid foreign withholding tax and PFIC / international
+  tax-treatment complexity at filing time. Enforced at every boundary
+  that touches instrument selection, sizing, or execution; a breach
+  is logged with `source="type:instrument-scope-breach"`; a breach
+  that reaches the broker trips the global circuit breaker and
+  flattens to simulation.
 
 ## Platform & Environment Facts
 
@@ -56,14 +89,29 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
-- **Sprint 13 — Instrument Scope rail execution.** Scope written
-  (see **Sprint 13 Plan** below) and confirmed with Russ
-  2026-06-24. Execution deferred mid-session at Russ's request
-  due to usage-limit pressure. Pick up next session by running
-  the Sprint 13 Plan verbatim; no scope changes required unless
-  Russ revises.
-
 ### Closed
+
+- **Sprint 13 — Instrument Scope rail execution.** Closed in
+  Sprint 13. Plan in **Sprint 13 Plan** below executed
+  verbatim: rail written to `initialization.md` Hard
+  Constraints, to `memory.md` Confirmed Decisions and to
+  Conventions To Honor In Every Persona Prompt; wired into
+  Wolf (Operating Principles "constitution" bullet), Anomaly
+  Desk (Operating Principles + Failure Modes), Court Room
+  (Operating Principles `fail` reason `instrument-scope-
+  breach`, no `defer` / no `pass-with-conditions`), Tuner Lab
+  (`rails_check` schema + Operating Principles + Failure
+  Modes), Strat Journal (intake refusal at deployment
+  boundary + Failure Modes), Idea Man (proposal + green-light
+  refusal in Operating Principles + Failure Modes), Data
+  Engineer (at-broker rails check + broker-adapter endpoint
+  disablement + `symbol_scope` field on every symbol-bearing
+  feed contract + `instrument-scope-classifier@vN` Outputs
+  entry + Failure Modes). Mode-authority typo fixed on the
+  Data Engineer Mode-state Outputs entry (was `live → live`,
+  now `sim → live` with Russ-authorization restated and Wolf
+  flatten-only on `live → sim`). See **Sprint 13 Decisions**
+  below.
 
 - **Sprint 12 — Improvement Desk housekeeping pass.** Closed in
   Sprint 12. Nine pointer-edits shipped, one per persona prompt
@@ -138,8 +186,12 @@
   directly; Wolf is the single point of escalation.
 - **Risk rails.** Reference the guiding principles (no leverage > 5x on
   stocks, no single trade > 10% of portfolio, never come out of pocket to
-  cover, worst case is "sell to zero"). These are non-negotiable and any
-  persona involved in sizing or execution must respect them.
+  cover, worst case is "sell to zero", **Instrument Scope as defined
+  under Confirmed Decisions — US-listed common stocks + US-domiciled
+  US-asset ETFs only**). These are non-negotiable and any persona
+  involved in instrument selection, sizing, or execution must respect
+  them. Refusal at intake; a breach is `incident` with
+  `source="type:instrument-scope-breach"`.
 - **Mode awareness.** Every persona that touches the trade path must have
   explicit simulation-vs-live behavior and react cleanly to a mode-switch
   event mid-session.
@@ -1695,3 +1747,190 @@ follow-up sprints, not Sprint 13):**
 
 These are questions, not blockers. Sprint 13 executes the
 rail as written above.
+
+## Sprint 13 Decisions
+
+- **Plan executed verbatim; no scope changes required.**
+  Every edit named in the Sprint 13 Plan landed at the
+  anchor the plan named, with the rail wording from the
+  plan transcribed into the prompts. The seven persona
+  prompts in scope (Wolf, Anomaly Desk, Court Room, Tuner
+  Lab, Strat Journal, Idea Man, Data Engineer) each
+  carry the rail at the right enforcement boundary; the
+  three out-of-scope prompts (Signal Desk, Regime
+  Tracker, Improvement Desk) remain untouched, per the
+  plan's reasoning. `initialization.md` Hard Constraints
+  and `memory.md` Confirmed Decisions both surface the
+  rail.
+- **Enforcement boundary per desk (a single source for
+  later sprints to reference).**
+  - **Wolf** — Operating Principles "constitution"
+    bullet; Wolf-facing recommendations refuse at
+    rail breach.
+  - **Anomaly Desk** — Operating Principles new
+    bullet ("Instrument Scope is a rail") refuses
+    edges at `draft` intake whose
+    `instrument_universe` touches an excluded class;
+    Failure Modes lists the breach explicitly.
+  - **Court Room** — Operating Principles new bullet
+    issues `fail` with failure reason
+    `instrument-scope-breach` and *no* `defer` /
+    `pass-with-conditions` path; the verdict body
+    pins `instrument-scope-classifier@vN`.
+  - **Tuner Lab** — `rails_check` Outputs schema
+    expanded to include the instrument-scope check
+    against `instrument-scope-classifier@vN`;
+    Operating Principles "Hard rails are enforced at
+    submission" bullet expanded; Failure Modes
+    expanded.
+  - **Strat Journal** — Operating Principles "Hard
+    rails are immutable" bullet expanded; intake
+    refuses non-compliant packs at the deployment
+    boundary even with Court Room sign-off and Wolf
+    approval; Failure Modes expanded.
+  - **Idea Man** — Operating Principles new bullet
+    refuses factors at `proposed` and alt-data
+    sources at green-light whose universe / coverage
+    touches an excluded class; the literature /
+    vendor-disclosure carve-out is preserved
+    (reading is fine; replicating or green-lighting
+    on the excluded class is not); Failure Modes
+    expanded.
+  - **Data Engineer** — three additions plus a typo
+    fix:
+    1. **At-broker rails check** ("The rails are a
+       hard refuse" Operating Principles bullet)
+       refuses any order on a symbol the classifier
+       resolves to an excluded class; an order that
+       reached the broker is a global circuit-
+       breaker trip and flattens to simulation.
+    2. **Broker adapter** disables crypto / FX /
+       non-US options / non-US futures endpoints as
+       a precondition of release. Alpaca's crypto
+       endpoint is configured off; replacing the
+       broker requires equivalent disablement.
+    3. **`symbol_scope` field** added to every
+       symbol-bearing feed contract restricting the
+       universe to `allowed-us-common-stock` /
+       `allowed-us-asset-etf`. Non-symbol feeds
+       carry `symbol_scope: not-applicable`.
+    4. **`instrument-scope-classifier@vN`** added
+       as a first-class versioned Output artifact
+       in the `data-engineer` bank, with deterministic
+       resolution semantics (listing exchange + issuer
+       domicile + security type + ADR flag + ETF
+       composition + crypto flag → `allowed-*` or
+       `excluded:<class>`). Schema / source /
+       threshold changes follow standard semver +
+       deprecation cycle. Classifier disputes
+       escalate to Wolf with evidence; the classifier
+       does not arbitrate edge cases.
+    Failure Modes section expanded with five new
+    rail-related failure modes. Mode-state Outputs
+    entry corrected: `live → live` → `sim → live`
+    with Russ-only authorization and Wolf
+    flatten-only on `live → sim` restated.
+- **Allowed-alongside list captured in `memory.md`
+  Confirmed Decisions.** US Treasury ETFs (TLT, IEF,
+  SHY, BIL), US IG corporate bond ETFs (LQD), US HY
+  ETFs (HYG), US sector / factor / size / style ETFs
+  on US indices (SPY, QQQ, IWM, VTI, sector SPDRs),
+  US-domiciled REIT ETFs holding US real estate, and
+  US common stocks of crypto-related businesses
+  (COIN, MARA, RIOT) are explicitly allowed. The rail
+  bans crypto-the-asset, not equity in
+  crypto-the-business — captured uniformly in every
+  desk prompt's rail clause so the distinction
+  cannot be re-litigated later.
+- **Classifier classification taxonomy is the single
+  source of truth.** Every desk references
+  `instrument-scope-classifier@vN` rather than
+  duplicating the exclusion list logic. If the
+  exclusion list ever needs to change, the
+  classifier semver-bumps and the deprecation cycle
+  propagates the change to every consumer; no
+  prompt rewrites are required, only re-pinning.
+  This is the same artifact-versioning pattern
+  applied to friction models, regime taxonomies,
+  primitives, edges, packs, and feeds.
+- **Two architectural carve-outs unchanged.** Idea
+  Man's external-read carve-out (Sprint 8) and
+  Improvement Desk's cross-bank-read carve-out
+  (Sprint 11) remain the only two exceptions to the
+  Sprint-1 "no bot reads another bot's bank
+  directly" invariant. The Instrument Scope rail
+  introduces no new carve-out; the classifier
+  artifact lives in Data Engineer's bank and is
+  queried, not bypassed.
+- **Mode-authority reaffirmation surfaced into
+  `initialization.md`.** Russ-only `sim → live` and
+  Wolf-flatten-only `live → sim` are now stated at
+  the top-level `initialization.md` alongside the
+  other hard constraints, in addition to the
+  detailed clauses in `01-Wolf/Wolf.md` Mode
+  Awareness and the Data Engineer mode-state
+  Outputs entry. No behavioral change — the
+  authority model was already in force; Sprint 13
+  raised its visibility.
+- **Three follow-up questions captured but not
+  resolved in Sprint 13.** Per the Sprint 13 Plan,
+  these shape follow-up sprints, not Sprint 13:
+  (1) MLPs / BDCs — keep in or exclude (US-domiciled
+  but K-1 / UBTI tax complexity); (2) US-listed
+  options — in scope of the rail (Section 1256
+  considerations); (3) class-based deny-list (current
+  posture) vs. positive symbol allow-list. Surface
+  with Russ before the next sprint plans them.
+- **Pattern reusable for the next rail-tier
+  addition.** If any future sprint adds a sixth hard
+  rail, the Sprint 13 mechanism — define the rail in
+  `initialization.md` Hard Constraints and `memory.md`
+  Confirmed Decisions; build (or extend) a
+  classifier-style versioned artifact in Data
+  Engineer's bank that every desk queries; wire the
+  rail into the Operating Principles and Failure
+  Modes of every desk that touches the enforcement
+  boundary; keep the rail out of the desks that do
+  not (Signal Desk, Regime Tracker, Improvement
+  Desk) — is the template.
+
+## Gotchas Learned in Sprint 13
+
+- **The "no excluded class" rail is class-based, not
+  symbol-based, by design.** The classifier resolves
+  every symbol to one of `allowed-us-common-stock` /
+  `allowed-us-asset-etf` / `excluded:<class>`; the
+  desk does not maintain a positive allow-list.
+  Edge cases (a US issuer that inverts to a foreign
+  domicile; an ETF that materially changes its
+  geographic mandate; a previously-excluded symbol
+  whose classification flips) surface as classifier
+  `observation` entries through Data Engineer's
+  infra-health roll-up and escalate to Wolf for
+  arbitration. **The classifier does not arbitrate
+  borderline classifications unilaterally.** This
+  is the documented enforcement posture; if Russ
+  later prefers an explicit allow-list (one of the
+  three Sprint 13 follow-up questions), the
+  classifier becomes a layer underneath the
+  allow-list, not above it.
+- **The Alpaca crypto endpoint is the canonical
+  example of "configured off, not merely unused."**
+  An endpoint that is enabled but not called can be
+  reached by a misrouted intent; an endpoint that
+  is configured off cannot. Sprint 13's broker-
+  adapter clause makes the disablement a
+  precondition of release, not a runtime
+  observation. Carry this posture to any future
+  broker (IBKR / Tradier / replacement) — the
+  disablement is a release blocker on cutover, not
+  a runtime check.
+- **Crypto-the-asset vs. equity-in-crypto-the-
+  business is a real distinction that has to be
+  stated in every desk prompt.** Otherwise a desk
+  may refuse COIN, MARA, RIOT on the assumption
+  that they are crypto. They are US common stock
+  for tax purposes. The Sprint 13 rail wording
+  states this explicitly in every desk prompt and
+  in `memory.md` Confirmed Decisions so the
+  distinction is not re-litigated.
