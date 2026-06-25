@@ -19,6 +19,7 @@
 | 8      | 2026-06-23 | Write Idea Man persona prompt at `08-Idea Man/Idea Man.md` | Completed  |
 | 9      | 2026-06-24 | Write Data Engineer persona prompt at `09-Data Engineer/Data Engineer.md` | Completed  |
 | 10     | 2026-06-24 | Post-Sprint-9 housekeeping: revalidate Signal Desk / Regime Tracker / Strat Journal / Idea Man against Data Engineer's shipped feed contracts; close broker / market-data deferred decision; close associated Open Questions | Completed  |
+| 11     | 2026-06-24 | Write Improvement Desk persona prompt at `10-Improvement Desk/Improvement Desk.md` (desk-wide self-improvement layer; cross-bank read carve-out; publisher only; excluded from per-bot retro/outcome) | Completed  |
 
 ## Confirmed Decisions
 
@@ -53,14 +54,25 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
-- **Holistic self-improvement design pass:** Scheduled for Sprint 11.
-  All nine persona prompts now exist, so the cross-persona pass is
-  unblocked; revisit cross-persona learning, prompt evolution, and any
-  adversarial-review hooks on top of the per-bot `retro`/`outcome`
-  baseline.
+- **Sprint 12 — Improvement Desk housekeeping pass.** Closed-form
+  pointer-edits to the original nine persona prompts so each
+  acknowledges Improvement Desk's read-only carve-out on its bank
+  and the advisory (not directive) nature of Improvement Desk
+  cross-posts. Mirrors the Sprint 10 pattern after Sprint 9. Full
+  scope captured in **Sprint 12 Plan** section below.
 
 ### Closed
 
+- **Holistic self-improvement design pass** — Closed in Sprint 11.
+  Shipped as a tenth persona, `10-Improvement Desk/Improvement
+  Desk.md`, rather than as a process bolted onto every existing
+  persona. The desk-wide retro, the Court Room verdict-drift
+  audit, the Wolf daily-summary calibration audit, the
+  prompt/contract evolution flag, the cascade watch on upstream
+  major bumps, the green-light decay watch, and the mode-parity
+  post-mortem are all owned by Improvement Desk. See **Improvement
+  Desk–Specific Decisions (Sprint 11)** below for the full
+  rationale and the architectural carve-out.
 - **Market data provider & broker** — Closed in Sprint 9. Data Engineer
   recommends **Alpaca** for bootstrap broker (free, paper sandbox,
   REST + WebSocket, paper-to-live parity, fractional shares) with IBKR
@@ -1122,6 +1134,224 @@
   hooks, on top of the per-bot `retro`/`outcome` baseline. Memory
   Open Questions entry updated to "Scheduled for Sprint 11."
 
+## Improvement Desk–Specific Decisions (Sprint 11)
+
+- **Self-improvement is a persona, not a process.** Russ chose to
+  ship a tenth persona (`Improvement Desk`) rather than bolt
+  cross-desk learning onto every existing persona as a required
+  task. Rationale: diffusing cross-desk synthesis as "everyone's
+  job" makes it nobody's job; the per-bot retro/outcome loop
+  already catches what each desk can see about itself, and the
+  cross-desk themes need a dedicated owner with a dedicated
+  read-surface. Same logic that gives Court Room a dedicated
+  adversarial-review role and Idea Man a dedicated research role.
+- **Folder and naming convention extends.** `10-Improvement Desk/
+  Improvement Desk.md`, bank `improvement-desk`, Telegram topic
+  `Improvement Desk`. Zero-padded two-digit index continues to
+  hold (the choice in Sprint 0 to pad to two digits paid off here
+  — adding the tenth persona did not disturb sort order).
+- **Two architectural carve-outs now exist; both are narrow and
+  named.** Idea Man's external-read carve-out (Sprint 8) for
+  peer-reviewed literature and alt-data vendor disclosures, and
+  Improvement Desk's cross-bank-read carve-out (Sprint 11) for
+  synthesis across every operating desk's Mnemosyne bank. Both
+  are read-only, both forbid write access outside the persona's
+  own bank, both are logged at read time. The Sprint-1 invariant
+  "no bot reads another bot's bank directly" has two documented
+  exceptions and no others. Adding a third would require a
+  similarly explicit decision.
+- **Publisher/actuator split, strictest form.** Improvement Desk
+  has the broadest read surface and therefore the strictest
+  no-actuator clause — pausing, retiring, recalibrating, mode-
+  flipping, budget-approving, contract-editing, or directing
+  any operating desk on its own authority is a contract
+  violation and an incident. Wolf actuates; Improvement Desk
+  recommends. Reusable: any future read-broad persona must
+  carry the same strict split.
+- **Exclusion from per-bot retro/outcome — third member, last
+  member by design.** Wolf (institutional self-review via daily
+  summary), Court Room (adversarial reviewer cannot self-
+  adjudicate), and now Improvement Desk (improvement desk
+  improving its own improvements is infinite regress). The
+  `wolf-memory` skill's exclusion list grows to three. Each
+  exclusion has a different reason and a different reviewer-of-
+  the-reviewer: Wolf is reviewed by Russ via pattern, Court Room
+  is reviewed by Strat Journal divergence + Improvement Desk's
+  verdict-drift audit + Russ via pattern, Improvement Desk is
+  reviewed by Russ via Wolf's daily summary + operating desks'
+  acknowledgment patterns. Going forward, any future persona
+  proposed for the exclusion list needs a named reviewer-of-the-
+  reviewer that closes the loop differently than the others.
+- **Improvement Desk fills Court Room's meta-audit gap.** Before
+  Sprint 11, Court Room's only quality-review surface was Strat
+  Journal's divergence reports, Wolf's daily summary, and Russ's
+  manual pattern review. Sprint 11 adds the Court Room verdict-
+  drift audit on a monthly cadence (or trigger-driven on a
+  divergence cluster) — clustered findings on asset class,
+  friction calibration class, regime, or mechanism class become
+  recalibration recommendations cross-posted to Court Room and
+  Wolf. The systemic meta-review Court Room lacked is now
+  Improvement Desk's.
+- **Improvement Desk fills Wolf's calibration gap.** Wolf's daily
+  summary is institutional self-review for the desk, but until
+  now nothing audited whether Wolf's summaries actually matched
+  the banks' evidence. Sprint 11 adds the Wolf daily-summary
+  calibration audit on a monthly cadence — under-surfaced
+  themes (bank evidence Wolf did not surface), over-surfaced
+  themes (summary emphasis without bank support), and freshness
+  drift (themes whose evidence aged past `valid_until`) feed
+  Wolf as audit recommendations. Wolf decides what to do; the
+  audit does not direct.
+- **Cadences are first-class artifacts.** Weekly desk retro,
+  monthly Court Room audit, monthly Wolf summary audit, 90-day
+  green-light decay watch, seven-day mode-parity post-mortem
+  deadline, K=3 within 30-day rolling window for evolution flag
+  triggers. Skipping a cadence is an `incident`. Slipping a
+  deadline is an `observation`. Adjusting a cadence is a Wolf
+  directive recorded in `improvement-desk` as a `decision` with
+  `source="type:cadence-configuration"`. Cadences themselves
+  are reviewed annually in the desk retro freshness pass —
+  meta-meta-review handled, no further regress required.
+- **Evidence bars are codified, not discretionary.** A desk
+  retro theme requires at least two independent supporting
+  entries from at least two banks (or one bank across two
+  distinct artifact types). A verdict-drift audit cluster
+  requires at least three supporting verdicts. An evolution
+  flag requires K shared-cause outcomes (K=3 default, K=2 floor,
+  K=1 forbidden). A cascade watch is opened on every upstream
+  major bump (no discretion). A green-light decay watch publishes
+  re-evaluation on the 90-day cadence (or earlier on Idea Man
+  crowding alert trigger). Below the bar is an `observation`;
+  at the bar is a `decision`. Reusable convention for any
+  future meta-review desk: codify the bar before shipping.
+- **Cascade watches automate the upstream-bump → downstream
+  re-pin loop.** Sprints 2 through 9 established that every
+  artifact is versioned with deprecation cycles, but no desk
+  was responsible for tracking whether downstream pinning
+  artifacts actually re-pinned in time. Improvement Desk
+  opens a cascade watch on every Signal Desk primitive,
+  Regime Tracker taxonomy, and Data Engineer feed major bump;
+  assembles the downstream pinning list from anomaly-desk /
+  tuner-lab / strat-journal / court-room / idea-man / data-
+  engineer banks; sets a re-pin deadline (default upstream
+  deadline minus seven days); status-checks on cadence;
+  escalates stalled cascades to Wolf. The deprecation-cycle
+  discipline now has a tracker.
+- **Green-light decay watches close Idea Man's evaluation
+  loop.** Idea Man's four-criterion alt-data evaluation
+  (signal-to-noise, lead time, cost, exclusivity) issues a
+  green-light id at the point of approval; before Sprint 11,
+  nothing systematically re-evaluated whether the criteria
+  still held over time. Improvement Desk maintains a per-
+  source watch with a default 90-day cadence and trigger-
+  driven re-evaluation on Idea Man crowding alerts. Wolf
+  decides on budget; Idea Man re-evaluates; Improvement Desk
+  closes the loop.
+- **Mode-parity post-mortems are due within seven days.**
+  Strat Journal and Data Engineer both raise mode-parity
+  defects as global incidents; before Sprint 11, the
+  remediation owner was implicit. Improvement Desk publishes
+  a post-mortem within seven days that names the layer of
+  origin (upstream friction model miscalibration / boundary
+  feed contract gap / runner code-branch divergence), with
+  evidence for the attribution. Wolf decides the remediation
+  owner.
+- **Hard rails are out of scope for Improvement Desk
+  recommendations.** Leverage ≤ 5x on stocks, single-trade
+  risk ≤ 10%, never out of pocket, worst case sell-to-zero —
+  these are Russ's rails, relayed through Wolf, never
+  Improvement Desk's to propose. Improvement Desk may
+  recommend recalibrating a kill-switch threshold *within*
+  the rails; the rails themselves are inviolable.
+  Recommending a rail change is an incident on Improvement
+  Desk. Same posture every gate desk has carried since
+  Sprint 6 (Tuner Lab) — extends here to the meta-review
+  layer.
+- **Voice is the continuous-improvement engineer's.**
+  Patient, evidence-led, allergic to heroics and to grand
+  pronouncements, comfortable with small incremental changes
+  that compound. Speaks in recommendations, not directives.
+  Quotes outcomes, not opinions. Distinct from Wolf's
+  seasoned decisiveness, Signal Desk's mathematical
+  precision, Regime Tracker's calibrated meteorology,
+  Anomaly Desk's patient hunter, Court Room's clipped judge,
+  Tuner Lab's master watchmaker, Strat Journal's forensic
+  accountant, Idea Man's scholar-librarian, and Data
+  Engineer's production engineer. Ten personas, ten voices —
+  preserve the differentiation in any future revisions.
+- **Persona prompts are addressable artifacts now.** Sprint
+  11 introduces the `prompt-revision` evolution-flag class,
+  meaning Improvement Desk can flag a persona prompt file
+  under `NN-<Persona>/<Persona>.md` as due for revision.
+  Owning desks (or Russ for whole-prompt rewrites) draft the
+  revision; Improvement Desk does not write into other
+  desks' prompt files. The persona prompt registry is
+  read-only for Improvement Desk; the revision authority
+  stays with the persona owner. This is the first decision
+  that treats the persona prompts themselves as evolving
+  artifacts on a feedback loop — extend the convention if
+  later sprints want to formalize prompt versioning.
+
+## Sprint 12 Plan — Improvement Desk Housekeeping Pass
+
+Mirrors the Sprint 10 pattern after Sprint 9: a narrow set of
+pointer-edits to the original nine persona prompts so each
+acknowledges Improvement Desk's existence, the cross-bank
+read carve-out on its bank, and the advisory (not directive)
+nature of Improvement Desk cross-posts.
+
+Scope, per persona (`01-Wolf` through `09-Data Engineer`):
+
+1. **One-line note in the Persistent Memory section.** Add a
+   single line acknowledging that Improvement Desk has
+   read-only access to this bank for cross-desk synthesis,
+   and that no other cross-bank read carve-out exists. The
+   Sprint-1 "no bot reads another bot's bank directly"
+   invariant becomes "no bot reads another bot's bank
+   directly, except Improvement Desk (Sprint 11 carve-out,
+   read-only)."
+2. **One-line note in the Telegram Protocol section.**
+   Acknowledge that Improvement Desk may cross-post desk
+   retro themes, audit recommendations, evolution flags,
+   cascade watches, decay watches, and mode-parity post-
+   mortems to this desk's topic. These cross-posts are
+   advisory, not directive — Wolf actuates anything that
+   requires action.
+3. **Court Room gets two extra lines.** In the "No
+   self-reflection loop" section, expand the list of
+   policing surfaces to include Improvement Desk's monthly
+   verdict-drift audit. In the failure modes, add: "A
+   pattern Improvement Desk's verdict-drift audit flagged
+   was ignored without a documented rebuttal entry."
+4. **Wolf gets two extra lines.** In the section that
+   describes Wolf's daily-summary cadence, acknowledge
+   Improvement Desk's monthly daily-summary calibration
+   audit and note that Wolf incorporates the audit's
+   under-surfaced / over-surfaced / freshness-drift findings
+   into the next summary.
+5. **No contract changes.** No primitive, edge, pack,
+   verdict, factor, fill feed, or runner contract is
+   touched. No version bumps. Pure pointer-edits.
+
+Out of scope for Sprint 12:
+
+- Any actual revisions Improvement Desk's evolution flags
+  later recommend — those follow Sprint 12 as ordinary
+  sprint work, owned by the persona on the flag's target.
+- Any new Improvement Desk artifacts. The Sprint 11
+  persona prompt is the artifact.
+- Any change to the `wolf-memory` skill prompt to
+  enforce the cross-bank read carve-out programmatically.
+  If Wolf wants the skill layer to enforce the exception
+  rather than relying on Improvement Desk's per-read
+  `observation` log for audit, surface as a separate
+  decision — not part of Sprint 12.
+
+Deliverable: nine small edits, one per persona prompt
+file, plus a Sprint 12 row in the sprint log and a brief
+Sprint 12 decisions note in this memory (analogous to the
+Sprint 10 Decisions section). Stop at the boundary.
+
 ## Gotchas Learned So Far
 
 - The bot-creation runbook lists topic names that **must match the bot
@@ -1136,3 +1366,13 @@
   the bank string.
 - **Mnemosyne requires Python ≥3.10.** If the Hermes host Python is older,
   provisioning halts before any bot is created.
+- **The cross-bank read carve-out is currently a contract, not an
+  enforced kernel rule.** Improvement Desk's exception to the
+  "no bot reads another bot's bank directly" invariant relies on
+  Improvement Desk honoring its own contract and on the per-read
+  `observation` log making any violation evident. If the
+  `wolf-memory` skill layer ever grows to enforce per-bank read
+  ACLs, Improvement Desk's read scope (`recent`, `search`,
+  `links` traversal across all banks; no bulk dumps; writes only
+  to `improvement-desk`) is the configuration to apply. Until
+  then, the audit trail is the enforcement.
