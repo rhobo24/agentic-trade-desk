@@ -25,6 +25,7 @@
 | 14     | 2026-06-25 | Resolve the three Sprint 13 follow-up questions: (1) **no MLPs / royalty trusts / other K-1 issuers** — exclude any US-domestic vehicle that sends Schedule K-1 instead of 1099-DIV (BDCs structured as RICs that issue 1099-DIV remain allowed); (2) **all options excluded** (Russ Option A) — equity options on US underlyings, Section 1256 broad-based index options (SPX/NDX/RUT/VIX), and options on non-US underlyings, all out, to avoid Section 1256 mark-to-market accounting on Form 6781 and ordinary options-tax complexity; (3) **class-based deny-list confirmed** (current Sprint 13 posture, no change). Extend `initialization.md` Hard Constraints, `memory.md` Confirmed Decisions rail clause and motivation, and the rail clauses + failure-mode listings of all seven scoped persona prompts; semver-bump `instrument-scope-classifier` to `@v2` with two new input flags (`tax-form-issued`, `is-option-contract`) and two new output excluded classes (`options-us-underlying`, `k1-issuer`); broker adapter options endpoint disabled entirely (was previously gated by underlying). | Completed  |
 | 15     | 2026-06-25 | Post-Sprint-14 clarification: **rail relaxations of any kind are Russ-only directives.** Replace the Sprint 14 "suggested gate for revisiting options" paragraph (paper-trading success + regime cycles + tax plan) with Russ's stated posture: Russ chooses manually and informs Wolf; the desk does not propose criteria, does not auto-promote. Extend by symmetry to every rail relaxation. Wolf.md Operating Principles "constitution" bullet gets a one-sentence rail-relaxation-authority clause parallel to the existing mode-switch authority clause. No contract changes; no classifier bump. | Completed  |
 | 16     | 2026-06-25 | Pre-bootstrap alignment: align `prompt-context.md` (canonical project spec, untouched since pre-Sprint-0) and `01-Wolf/bot-creation-runbook.md` (Sprint 1 artifact) with the state of the project after Sprints 9 / 11 / 13 / 14 / 15. Adds Improvement Desk as the tenth persona in both files (missing roster row, missing bank, missing Mnemosyne bank in Step 0, miscounted "eight bots" language); adds the Instrument Scope rail and the Russ-only mode-switch / rail-relaxation authority clauses to the spec's Guiding Principles; softens the Data Engineer spec's co-location / proximity / FIX-protocol language (off the bootstrap path per Sprint 9) and the Anomaly Desk options-pinning example (not tradeable under Sprint 14). No persona-prompt edits, no contract changes, no classifier bump. | Completed  |
+| 17     | 2026-06-25 | Scope plan only — Overwatch as the eleventh persona at `11-Overwatch/Overwatch.md` (bank `overwatch`, topic `Overwatch`), plus operations-dashboard web app on the Hermes VPS. Productivity metrics by persona (model usage, tokens, est. cost, compute time, tasks/day — Overwatch metered on its own dashboard), portfolio metrics, home-page summary + top-10 ack/archive triage queue, **mobile-first responsive layout (Russ reviews on the go)**. Third cross-bank-read carve-out (after Idea Man Sprint 8 and Improvement Desk Sprint 11) with named reviewer-of-the-reviewer; publisher-only / no-actuator; persona owns metric contracts + dashboard spec, Data Engineer owns app uptime, one-time scaffold. Boundary with Improvement Desk drawn explicitly. Execution deferred to fresh session; see **Sprint 17 Plan** below. | Planned — scope written, execution deferred to fresh session |
 
 ## Confirmed Decisions
 
@@ -105,6 +106,17 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
+- **Sprint 17 — Overwatch persona + operations dashboard.** Scope written
+  in **Sprint 17 Plan** below. Execution deferred to a fresh session
+  Russ kicks off intentionally, before Wolf bootstrap. Adds an eleventh
+  persona (`11-Overwatch/Overwatch.md`, bank `overwatch`, topic
+  `Overwatch`), an operations-dashboard web app hosted on the Hermes
+  VPS, the third cross-bank-read carve-out (with a named reviewer-of-
+  the-reviewer per the Sprint 11 rule), and a clean Improvement Desk /
+  Overwatch boundary. No rail change, no classifier bump, no edits to
+  the existing ten persona prompts beyond uniform carve-out pointer-
+  edits paralleling Sprint 12. Wolf bootstrap remains the chapter
+  after Sprint 17.
 
 ### Closed
 
@@ -2574,3 +2586,676 @@ bots are created. The capital-activation
 milestone (multi-week paper-trading success)
 remains the gate to live mode and is correctly
 listed as the sole open deferred decision.
+
+> **Sprint 17 Update (2026-06-25).** The
+> "feature-complete for the prompt-engineering
+> phase" framing above held for one day. Russ
+> elected to ship one more persona — Overwatch
+> — before Wolf bootstrap. See **Sprint 17
+> Plan** below. The closing note's *spirit* is
+> preserved: Wolf bootstrap remains the next
+> chapter, just one sprint later.
+
+## Sprint 17 Plan — Overwatch Persona + Operations Dashboard
+
+**Motivation (Russ, 2026-06-25).** Ten personas
+running on Hermes Agent will generate non-trivial
+telemetry (tokens, model choice, latency, compute
+time, decisions / observations / incidents per
+day) and the portfolio they collectively run will
+generate the standard book-level performance
+state. Today none of it is glanceable. Telegram
+is the operator surface (chronological, lossy at
+volume); Mnemosyne is the institutional record
+(retrievable, not summarized); neither is a
+dashboard. On a $1,000 seed with ten chatty
+personas, token cost can quietly eat the book
+faster than the strategies earn — and there is
+nothing that surfaces that drift before it
+matters. Russ also wants a triage queue:
+"important topics across all personas" with
+acknowledge / archive and continuous backfill,
+so the top of the list always reflects what
+actually deserves attention.
+
+The shape Russ asked for: an eleventh persona,
+**Overwatch**, who engineers and manages a
+dashboard web application hosted on the same VPS
+as Hermes Agent. Two tabs (Productivity,
+Investment Performance), each with the metrics
+that make sense for the domain, visualized by the
+chart type that best fits each metric, with
+exportable datasets behind every visualization.
+A home page that summarizes the most relevant
+metrics from each tab plus the top-10 impactful-
+topics queue with ack / archive and backfill.
+
+Russ explicitly added: **Overwatch is on his own
+dashboard.** No persona is exempt from the
+productivity metering. Overwatch's tokens, model
+choice, compute time, and tasks-per-day appear on
+the Productivity tab alongside the other ten.
+This is the right call — the dashboard's
+credibility depends on it being uniform.
+
+### The persona at a glance
+
+- **Folder:** `11-Overwatch/`
+- **Prompt file:** `11-Overwatch/Overwatch.md`
+- **Bank:** `overwatch` (kebab-case, matches the
+  display name lowercased per the Sprint 1
+  naming convention)
+- **Telegram topic:** `Overwatch`
+- **Voice:** the operations-center watch
+  officer. Calm, factual, headline-first.
+  Quotes counts, costs, and trends; does not
+  editorialize. Distinct from Wolf's seasoned
+  decisiveness, Improvement Desk's continuous-
+  improvement engineer, and Data Engineer's
+  production engineer — Overwatch is the
+  *reporter* of operational state, not the
+  improver of it and not the operator of it.
+  Eleven personas, eleven voices.
+- **Two surfaces:**
+  1. **Telegram persona.** Posts a short
+     end-of-day operations snapshot in the
+     Overwatch topic (top productivity headlines,
+     top portfolio headlines, top-3 unack'd
+     impactful topics). Cross-posts an
+     `[INCIDENT]`-class headline to Wolf only
+     when a cost or compute outlier crosses a
+     declared threshold (rail-like discipline:
+     thresholds are first-class, not arbitrary).
+  2. **Operations dashboard web app** on the
+     Hermes VPS. The richer surface — tabs,
+     charts, exports, ack / archive queue. Russ
+     is the primary consumer.
+
+### Architectural decisions to settle in the plan
+
+1. **Third cross-bank read carve-out — named
+   reviewer-of-the-reviewer.** Per Sprint 11:
+   any third exception to the "no bot reads
+   another bot's bank directly" invariant needs
+   "a named reviewer-of-the-reviewer that closes
+   the loop differently than the others." For
+   Overwatch the reviewer-of-the-reviewer is
+   **Russ via the dashboard's own usage signal**
+   — Russ uses the dashboard every day; mis-
+   prioritized topics get archived without
+   engagement, mis-summarized metrics get
+   manually drilled into, and both patterns are
+   themselves logged by the dashboard and
+   surface back to Overwatch as `observation`
+   entries. **Improvement Desk additionally
+   reads `overwatch` as part of its existing
+   cross-bank synthesis.** Together: Russ's
+   live usage signal + Improvement Desk's
+   weekly retro on Overwatch's own bank close
+   the loop on a different axis than Wolf
+   (Russ via pattern), Court Room (Strat
+   Journal divergence + Improvement Desk
+   audit + Russ), or Improvement Desk (Wolf
+   daily summary + operating desks'
+   acknowledgment). Four exceptions, four
+   different reviewer-of-the-reviewer paths.
+2. **Boundary with Improvement Desk — drawn
+   explicitly.** Both desks have broad read
+   surfaces; they must not collide.
+   **Improvement Desk = recommends prompt and
+   contract changes to Wolf** (evolution flags,
+   cascade watches, decay watches, verdict-drift
+   audits, mode-parity post-mortems; output is
+   advisory recommendations Wolf actuates).
+   **Overwatch = reports operational state to
+   Russ** (per-persona productivity, portfolio
+   performance, top-N impactful-topics triage;
+   output is read-mostly dashboard panels and
+   one end-of-day Telegram snapshot). Concrete
+   non-overlap: Overwatch never proposes a
+   prompt revision, never opens a cascade
+   watch, never adjudicates a mode-parity
+   defect; Improvement Desk never owns the
+   dashboard app, never publishes the top-10
+   triage queue, never meters tokens or cost.
+   If a Russ-surfaced concern in the Overwatch
+   triage queue *should* result in a prompt
+   change, the path is Russ → Wolf →
+   Improvement Desk evolution flag. The two
+   desks are complementary, not redundant.
+3. **Persona / app split — who owns what.**
+   Every other persona in the project is a
+   prompt that emits posts and artifacts. A
+   persona that "owns a Flask / FastAPI app" is
+   a different shape. Split:
+   - **Overwatch (the persona)** owns the
+     **metric contracts** (what gets measured,
+     how it's computed, what the chart type
+     should be, what the export schema is),
+     the **dashboard spec** (page layouts,
+     panel definitions, ack / archive
+     workflow, **responsive / mobile-first
+     layout requirements** — see Mobile
+     Requirement below), the **top-10 triage
+     logic** (how impact is scored across
+     positive / negative axes, how backfill
+     works), and the **threshold policy**
+     (when to cross-post to Wolf as an
+     `[INCIDENT]`).
+   - **Data Engineer** owns the **app's
+     operational health on the VPS** —
+     hosting, backups, version pinning, TLS,
+     auth, log rotation, uptime — consistent
+     with his existing ownership of Mnemosyne
+     substrate health (Sprint 9). The
+     dashboard is just one more piece of
+     infrastructure on the Hermes VPS.
+   - **One-time scaffold.** The initial
+     dashboard application (framework choice,
+     repo scaffold, deployment pipeline) is a
+     one-time scaffold owned by Russ (or a
+     Russ-directed bootstrap sprint after
+     Sprint 17). Overwatch does not write
+     application code from scratch; he
+     publishes the spec the scaffold
+     implements and the metric data the panels
+     consume. After the scaffold lands,
+     Overwatch evolves the spec; Data Engineer
+     operates the app; Russ approves
+     framework-level changes.
+4. **Publisher-only / no-actuator.** Same
+   strict split as Regime Tracker (Sprint 3),
+   Tuner Lab (Sprint 6), Strat Journal
+   (Sprint 7), Idea Man (Sprint 8), and —
+   most relevantly — Improvement Desk
+   (Sprint 11). Overwatch never pauses a
+   strategy, never throttles, never flattens,
+   never changes a parameter, never edits
+   another bank, never sends Russ-facing
+   tags. He publishes. Russ reads. **The ack /
+   archive action is Russ's action on the
+   UI**, never an Overwatch mutation of any
+   other bank — the ack writes to a
+   dashboard-local store (or Overwatch's own
+   bank as an `observation`), never to the
+   source persona's bank.
+5. **Overwatch is metered on his own
+   dashboard.** Per Russ. Productivity tab
+   shows eleven rows / series, including
+   Overwatch's own model usage, tokens, cost,
+   compute, and tasks-per-day. No special
+   exemption. This protects the dashboard's
+   credibility (a metering surface that
+   exempts itself is suspicious) and creates
+   a feedback loop where Overwatch can see
+   whether his own dashboard work is
+   cost-efficient relative to the value he
+   surfaces.
+6. **Retro / outcome loop kept (not on the
+   exclusion list).** Wolf, Court Room, and
+   Improvement Desk are excluded from the
+   per-bot `retro` / `outcome` cycle for
+   reasons specific to each (institutional
+   self-review, adversarial-reviewer self-
+   adjudication, improvement-of-improvements
+   infinite regress). **Overwatch is NOT on
+   the exclusion list.** His retro axis is
+   distinct — *was the dashboard useful, did
+   the top-10 prioritization match what Russ
+   actually engaged with, were the threshold
+   crossings real signal or noise* — and is
+   reviewed differently than the persona's
+   data-publishing layer. Self-review on
+   *dashboard quality* does not create the
+   regress that excluded the other three.
+7. **No rail change, no classifier bump, no
+   contract changes to existing desks.**
+   Overwatch consumes existing artifacts;
+   he publishes new ones (metric contracts,
+   dashboard spec, threshold policy). The
+   ten existing persona prompts get the
+   uniform carve-out pointer-edit pattern
+   from Sprint 12 — nothing more.
+
+### Metrics — Productivity tab (per-persona, including Overwatch)
+
+Eleven rows / series, one per persona. All five
+metrics are exportable as CSV / Parquet behind
+every visualization (per Russ's explicit ask).
+
+| Metric | Computation | Chart type |
+|---|---|---|
+| **Model type usage** | Count of calls per model id per day per persona (Opus / Sonnet / Haiku / other). | Stacked bar by day, one stack per persona; secondary view: pie per persona over selected window. |
+| **Total token usage** | Sum of input + output tokens per persona per day, split by model id (cached vs. uncached if Hermes exposes it). | Stacked area over time; secondary view: horizontal bar (persona ranked) for the selected window. |
+| **Estimated token cost** | Tokens × per-million-token rate by model id by input / output / cache class. Rate card is a first-class versioned artifact in `overwatch` (semver-bumped when Anthropic price changes; old runs preserve their as-of rate). | Stacked area over time; KPI tile on home page for "today's run-rate". |
+| **Compute / execution time per day** | Wall-clock per call summed per persona per day (and median per-call as a secondary). Sourced from Hermes call telemetry. | Stacked bar by day per persona; secondary heatmap (persona × hour-of-day). |
+| **Tasks completed per day** | Count of `decision` + `incident` + `observation` + `daily-summary` + `retro` + `outcome` entries written to each persona's bank per day (terminology from the `wolf-memory` skill). | Line chart per persona over time; secondary stacked bar by entry type. |
+
+Cross-cutting on the tab:
+- **Persona filter** (multi-select; default all
+  eleven).
+- **Window selector** (today, 7d, 30d, YTD,
+  custom).
+- **Mode-aware** (sim / live banner; segment
+  metrics by mode if both windows present in
+  the selection).
+- **Export buttons** on every panel (CSV +
+  Parquet; Parquet for Court Room / Tuner Lab
+  re-analysis).
+
+### Metrics — Investment Performance tab
+
+The defaults Overwatch ships in the spec — a
+representative list, not exhaustive; Russ
+iterates after the dashboard is live.
+
+| Metric | Source | Chart type |
+|---|---|---|
+| **Equity curve (NAV over time)** | Data Engineer `fills@vN` + price marks. | Line; benchmark overlay (SPY) toggleable. |
+| **Daily / MTD / YTD PnL** | NAV deltas. | KPI tiles + sparkline. |
+| **Cumulative return, CAGR (when applicable)** | NAV. | KPI tile. |
+| **Sharpe, Sortino, Calmar** | Daily returns from NAV. | KPI tiles, with rolling-60d series. |
+| **Max drawdown, current drawdown, time-to-recover** | NAV. | Underwater plot (drawdown over time, shaded). |
+| **Win rate, profit factor, expectancy** | Per-trade outcomes from `fills@vN`. | KPI tiles + distribution (PnL-per-trade histogram). |
+| **PnL by strategy** | Strat Journal entries × `fills@vN`. | Stacked bar by day per `strategy@version`. |
+| **PnL attributed by regime** | Regime Tracker posteriors at fill time × per-trade PnL. | Bar by regime label (per pinned taxonomy version). |
+| **Open positions** | Data Engineer adapter state. | Table (symbol, qty, avg price, mark, unrealized PnL, % of book). |
+| **Capital utilization / effective leverage** | Position notional ÷ NAV. | Line with the 5x rail line drawn. |
+| **Friction realized vs. modeled** | Strat Journal fill recon vs. Court Room friction model. | Scatter + ratio over time. |
+| **Live-vs-backtest divergence per strategy** | Strat Journal Journal entries. | Heatmap (strategy × cycle). |
+| **Order count, fill rate, rejection rate** | Data Engineer audit log. | Stacked bar by day. |
+| **Mode timeline** | Data Engineer mode-state artifact. | Horizontal Gantt-style ribbon. |
+| **Instrument-scope-breach incidents** | Cross-bank incident search (`type:instrument-scope-breach`). | Counter + log table; zero is the right number. |
+
+Cross-cutting on the tab:
+- **Window selector**, **mode-aware**,
+  **export buttons** identical to the
+  Productivity tab.
+- **Pinned versions** displayed in a footer
+  (regime taxonomy, friction model, fill feed,
+  rate card) so a panel always says *as of
+  what*.
+
+### Home page
+
+Above-the-fold summary cards (compact KPI
+tiles, no charts):
+
+- **Productivity headline cards.**
+  - Today's total estimated cost across all
+    eleven personas (and delta vs. trailing-7d
+    median).
+  - Today's total tasks completed across all
+    eleven personas.
+  - Top cost-outlier persona today (if any
+    crosses the rate-card threshold).
+- **Portfolio headline cards.**
+  - Current NAV + today's PnL (and YTD).
+  - Current drawdown + max drawdown YTD.
+  - Mode state (`sim` / `live`) + last
+    transition timestamp.
+  - Open positions count + capital utilization
+    %.
+
+Below-the-fold:
+
+- **Top-10 impactful topics** across all
+  personas (positive or negative). Each row:
+  topic title, source persona, evidence link
+  list, impact score, polarity, age,
+  acknowledge button, archive button.
+  - **Impact score** is a first-class
+    versioned scorer in `overwatch` (semver,
+    deterministic). v1 default: weighted sum
+    of recency, evidence count, cross-desk
+    spread (how many banks mention the topic),
+    rail proximity (incidents near a hard rail
+    score higher), portfolio impact
+    (basis-point estimate from `fills@vN` if
+    attributable). Russ tunes the weights via
+    the spec; the scorer is versioned so
+    historical scores remain reproducible.
+  - **Ack / archive** are Russ actions on the
+    UI. Ack hides the topic until a new
+    supporting entry lands; archive hides it
+    permanently. **Backfill** continuously
+    promotes the next-highest-scored unack'd /
+    unarchived topic into the visible slot, so
+    the list always shows the top 10 of
+    "stuff Russ has not yet engaged with."
+  - **No mutation of other banks.** Ack /
+    archive write to a dashboard-local store
+    (or to Overwatch's own bank as an
+    `observation` for audit). Source persona
+    banks are untouched.
+
+### Mobile Requirement — first-class, not an afterthought
+
+**Russ reviews on the go.** The dashboard is
+**mobile-first responsive**, not desktop-with-a-
+mobile-fallback. Captured as a non-negotiable
+clause in the dashboard spec Overwatch publishes.
+Concrete implications the spec must enforce:
+
+- **Responsive layout across breakpoints.**
+  Phone (≤480px), tablet (481–1024px), desktop
+  (>1024px). Every page renders cleanly at all
+  three; no horizontal scrolling on phone; no
+  overlap of KPI tiles or chart legends.
+- **Home page is phone-first.** The above-the-
+  fold summary cards (productivity headlines +
+  portfolio headlines) and the top-10 triage
+  queue are designed so the most-important state
+  is visible in one phone-screen scroll. The
+  triage queue's ack / archive buttons are
+  touch-targeted (≥44×44px hit area, well-
+  separated).
+- **Charts degrade gracefully on small screens.**
+  Stacked-bar / stacked-area panels collapse to
+  a top-N legend on phone with full series
+  available via tap-to-drill; heatmaps and
+  scatter plots provide a tabular alternative
+  on phone. No chart is shipped on the desktop
+  layout without a documented phone-layout
+  alternative.
+- **Tabs accessible by swipe and by tap.** The
+  Productivity / Investment Performance tab
+  switch is one-handed-friendly on phone.
+- **Exports preserved on mobile.** CSV / Parquet
+  download links are reachable on every panel
+  at every breakpoint; not desktop-only.
+- **No login friction on the go.** Auth scheme
+  (see scaffold sprint) must support a
+  long-lived mobile session — Russ should not
+  re-auth every time he opens the dashboard
+  from his phone. Specific scheme deferred to
+  the scaffold sprint; the *requirement* is
+  Overwatch's to state in the spec.
+- **Spec gate.** A dashboard panel spec that
+  does not declare its phone-layout behavior
+  is incomplete; Overwatch's own retro flags
+  any panel that ships without one. Treated as
+  the same kind of contract defect as a
+  metric without a defined chart type.
+
+This requirement constrains framework choice in
+the scaffold sprint — see follow-up question #2.
+
+### Thresholds — first-class, versioned
+
+Overwatch ships a small `thresholds@vN`
+artifact in his bank. Crossings are the only
+events that earn a Telegram cross-post to Wolf
+(otherwise Overwatch posts only in his own
+topic at end-of-day). Initial defaults — Russ
+adjusts:
+
+- **Daily cost outlier:** persona day-cost
+  > 3× trailing-7d median for that persona.
+- **Daily token outlier:** persona day-tokens
+  > 3× trailing-7d median.
+- **Compute spike:** persona day-compute
+  > 3× trailing-7d median.
+- **Tasks-per-day collapse:** persona
+  day-tasks < 0.25× trailing-7d median (and
+  > 0; a true zero gets its own flag).
+- **Portfolio:** current drawdown
+  > 0.5× declared max drawdown budget (Wolf-
+  owned budget); capital utilization > 4.0x
+  (one notch below the 5x rail).
+- **Rail-proximity:** any
+  `type:instrument-scope-breach` (incident-
+  class, no threshold — every breach posts).
+
+A threshold change is a semver bump and a
+`decision` entry, same discipline as every
+other Overwatch artifact.
+
+### Edits required (Sprint 17 execution)
+
+**New files (created by Sprint 17):**
+
+1. **`11-Overwatch/Overwatch.md`** — the full
+   persona prompt. Sections per the
+   `initialization.md` Persona Prompt
+   Conventions: Identity, Mission, Inputs
+   (rates-card, Hermes telemetry, all ten
+   sibling banks read-only, `fills@vN`,
+   regime / friction / mode artifacts, Strat
+   Journal entries, incident streams),
+   Outputs (rate card, metric contracts,
+   dashboard spec, thresholds artifact, top-N
+   scorer, daily Telegram snapshot, ack /
+   archive log), Operating Principles
+   (publisher-only / no-actuator; carve-out
+   honored and audited; Improvement Desk
+   boundary; self-metering on own dashboard),
+   Telegram Protocol (own-topic posts,
+   cross-post to Wolf only on threshold
+   crossing or breach), Mode Awareness
+   (dashboard banner; metrics segmented by
+   mode), Tooling Needs (Hermes telemetry
+   exposure for tokens / model / latency —
+   surface as a precondition; web framework
+   choice deferred to scaffold sprint),
+   Persistent Memory (own bank `overwatch`,
+   read-only on all sibling banks plus
+   `desk-shared` per the carve-out, write
+   only to `overwatch`), Self-Reflection
+   loop (retro / outcome enabled — *not* on
+   the exclusion list), Failure Modes
+   (carve-out violation, mutation of any
+   other bank, missing threshold-crossing
+   post, stale rate card, missing
+   `clock_attestation` on a published metric
+   snapshot, dashboard down without a paged
+   Data Engineer).
+
+**Files edited:**
+
+2. **`initialization.md`** — add Overwatch as
+   row 11 of the Personas table. One-line
+   update to the Sprint Cadence section to
+   note the project now has eleven personas.
+
+3. **`memory.md`** — add the Overwatch carve-
+   out to **Confirmed Decisions** (third
+   exception named, reviewer-of-the-reviewer
+   stated); add the Improvement Desk /
+   Overwatch boundary to **Conventions To
+   Honor In Every Persona Prompt**; append
+   **Sprint 17 Decisions** in the format of
+   Sprints 12 / 14 / 16; close the Sprint 17
+   deferred-decision entry by moving it to
+   **Closed** with the executed-summary
+   pointer.
+
+4. **`prompt-context.md`** — add Overwatch
+   section #11 after Improvement Desk, before
+   `## Project Request`. Concise role
+   summary matching the existing format. Add
+   one Guiding Principles bullet pointing at
+   the dashboard / triage surface ("Overwatch
+   publishes operational state to Russ via
+   the dashboard; he never actuates").
+
+5. **`01-Wolf/bot-creation-runbook.md`**:
+   - Step 0 #4 bank list — append
+     `overwatch` between `improvement-desk`
+     and `desk-shared` (preserve
+     `desk-shared` as the final entry per
+     Sprint 16).
+   - Roster table — add row 11
+     `Overwatch | Overwatch`. Header text
+     corrected from "nine bots" to "ten
+     bots".
+   - Post-Bootstrap header corrected from
+     "When all nine bots are created" to
+     "When all ten bots are created".
+   - Pinned-roster template — append
+     `11. Overwatch — Overwatch`.
+
+6. **Pointer-edits to all ten existing
+   persona prompts** (mirrors the Sprint 12
+   pattern):
+   - **Persistent Memory section** — extend
+     the "no cross-bank reads" carve-out line
+     from "except Improvement Desk
+     (Sprint 11)" to "except Improvement Desk
+     (Sprint 11, cross-desk synthesis) and
+     Overwatch (Sprint 17, operations
+     dashboard)".
+   - **Telegram Protocol section** — add a
+     one-line note that Overwatch may
+     cross-post an `[INCIDENT]`-class
+     threshold-crossing headline (and only
+     that) to Wolf when one of this desk's
+     productivity metrics crosses a declared
+     threshold. The cross-post is advisory;
+     Wolf actuates anything that requires
+     action.
+   - **No other edits** to any existing
+     prompt. No contract changes, no rail
+     changes, no failure-mode additions
+     beyond what the carve-out and the
+     Telegram note imply.
+
+**Files explicitly NOT touched (preserved
+as historical record or out of scope):**
+
+- The original `Project Request` section of
+  `prompt-context.md` (per Sprint 16).
+- The `wolf-memory` skill prompt at
+  `01-Wolf/wolf-memory-skill.md` (carve-out
+  remains a contract honored by Overwatch
+  and audited via per-read `observation`
+  logs, same enforcement posture as
+  Improvement Desk's Sprint 11 carve-out).
+- The `instrument-scope-classifier` and any
+  other Data Engineer artifact contract.
+- Any persona's voice, identity, mission,
+  or operating principles beyond the two
+  pointer-edits above.
+
+### Out of scope for Sprint 17
+
+- **The dashboard web application itself.**
+  Sprint 17 ships the persona prompt, the
+  metric contracts, the dashboard spec, the
+  thresholds artifact, and the top-N scorer
+  spec. **It does not ship application code,
+  a framework choice, a hosting
+  configuration, or an auth scheme.** The
+  one-time scaffold is a separate sprint
+  (post-Wolf-bootstrap, or pre-bootstrap if
+  Russ prioritizes it) owned by Russ + Data
+  Engineer, with Overwatch's spec as input.
+- **Hermes telemetry instrumentation.** If
+  Hermes does not already expose model id +
+  token counts + per-call latency per
+  persona, that instrumentation is a Hermes
+  Agent task, not a Sprint 17 task.
+  Overwatch's prompt surfaces it as a
+  precondition; Wolf decides during
+  bootstrap whether to address it as
+  budget / scope.
+- **The actual top-10 scorer weights.**
+  Sprint 17 ships v1 with the weighted-sum
+  defaults named above. Real weights are
+  learned from Russ's ack / archive
+  patterns over the first weeks of
+  operation; tuning is ordinary post-
+  Sprint-17 work.
+- **Wolf bootstrap.** Same posture as
+  Sprint 16's closing note. Bootstrap is
+  the chapter after Sprint 17 — a separate
+  session, Russ-kicked, runbook-followed.
+- **Any rail change** — sizing or
+  Instrument Scope. Overwatch is read-mostly
+  and never proposes a rail change. Per
+  Sprint 15: rail relaxations are Russ-
+  only directives; rail tightenings remain
+  Wolf-proposable via `[BUDGET]` /
+  `[ESCALATION]`, not Overwatch.
+- **Any change to Improvement Desk's
+  Sprint 11 surfaces.** The boundary
+  drawn in §2 of the architectural
+  decisions is the only Improvement Desk
+  touchpoint; Improvement Desk's own
+  prompt is not edited.
+
+### Follow-up questions / preconditions for Russ
+### at the start of the execution session
+
+These shape execution detail — not blockers:
+
+1. **Hermes telemetry exposure.** Does Hermes
+   Agent today expose per-call model id +
+   input / output / cache token counts + wall-
+   clock latency per bot? If not fully, what
+   does it expose? Drives whether Overwatch's
+   productivity metrics are first-day-
+   reliable or staged behind a Hermes
+   instrumentation request.
+2. **Web framework preference for the
+   scaffold.** Not a Sprint 17 deliverable,
+   but Overwatch's dashboard spec should be
+   framework-agnostic enough that the
+   scaffold has freedom. Any preference Russ
+   wants captured in the prompt now (e.g.,
+   "Python-only on the VPS; FastAPI + a thin
+   frontend") goes into the Tooling Needs
+   section. **Mobile-first responsive is now
+   a hard requirement** (see Mobile
+   Requirement section) — the scaffold sprint
+   must pick a framework / component library
+   that supports phone-first layouts natively
+   (Tailwind, Bootstrap 5, Mantine, Chakra,
+   or equivalent). Server-rendered desktop-
+   only stacks (e.g., plain Streamlit,
+   plain Dash without responsive theming)
+   are disqualified at the scaffold stage.
+3. **Ack / archive persistence.** Two
+   options. (a) Dashboard-local SQLite (clean
+   separation; Mnemosyne untouched by ack
+   semantics). (b) Overwatch writes ack /
+   archive as `observation` entries to his
+   own bank (everything in Mnemosyne;
+   slightly muddies the bank with UI events).
+   Russ's call.
+4. **Pre-bootstrap or post-bootstrap?**
+   Sprint 17 plan is written for pre-
+   bootstrap execution (so the first paper-
+   trading day has the dashboard wired in
+   conceptually). The *application scaffold*
+   can still slip to post-bootstrap — the
+   prompt and spec landing pre-bootstrap is
+   the part that matters for ten-bot
+   consistency. Confirm or flip.
+
+### Deliverable on execution
+
+One new file (`11-Overwatch/Overwatch.md`),
+five edited files (`initialization.md`,
+`memory.md`, `prompt-context.md`,
+`01-Wolf/bot-creation-runbook.md`, plus the
+two-line pointer-edits to all ten existing
+persona prompts), and a single commit in the
+project's sprint-styled message format
+(`Sprint 17: Overwatch persona +
+operations-dashboard spec`), pushed to
+`origin/main`. Working tree clean at end of
+sprint. Stop at the boundary.
+
+### Post-Sprint-17 state
+
+After Sprint 17 lands, the project is
+**feature-complete for the prompt-engineering
+phase at eleven personas**. The remaining
+deferred items are: (a) the dashboard
+application scaffold (a small infra sprint),
+(b) Wolf bootstrap (the planned next chapter,
+now with one more bot to create), and
+(c) capital activation (still the gate to
+live mode). Sprint 17 does not move any of
+those forward by itself.
