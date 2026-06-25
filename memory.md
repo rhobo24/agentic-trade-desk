@@ -23,6 +23,7 @@
 | 12     | 2026-06-24 | Post-Sprint-11 housekeeping: pointer-edits to all nine original persona prompts (`01-Wolf` … `09-Data Engineer`) acknowledging Improvement Desk's cross-bank read carve-out on each bank and the advisory nature of Improvement Desk cross-posts; Court Room gets verdict-drift audit policing surface + failure mode; Wolf gets daily-summary calibration audit acknowledgment | Completed  |
 | 13     | 2026-06-25 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; introduce `instrument-scope-classifier@vN` artifact owned by Data Engineer; fix `live → live` typo on Data Engineer mode-state output to `sim → live` | Completed  |
 | 14     | 2026-06-25 | Resolve the three Sprint 13 follow-up questions: (1) **no MLPs / royalty trusts / other K-1 issuers** — exclude any US-domestic vehicle that sends Schedule K-1 instead of 1099-DIV (BDCs structured as RICs that issue 1099-DIV remain allowed); (2) **all options excluded** (Russ Option A) — equity options on US underlyings, Section 1256 broad-based index options (SPX/NDX/RUT/VIX), and options on non-US underlyings, all out, to avoid Section 1256 mark-to-market accounting on Form 6781 and ordinary options-tax complexity; (3) **class-based deny-list confirmed** (current Sprint 13 posture, no change). Extend `initialization.md` Hard Constraints, `memory.md` Confirmed Decisions rail clause and motivation, and the rail clauses + failure-mode listings of all seven scoped persona prompts; semver-bump `instrument-scope-classifier` to `@v2` with two new input flags (`tax-form-issued`, `is-option-contract`) and two new output excluded classes (`options-us-underlying`, `k1-issuer`); broker adapter options endpoint disabled entirely (was previously gated by underlying). | Completed  |
+| 15     | 2026-06-25 | Post-Sprint-14 clarification: **rail relaxations of any kind are Russ-only directives.** Replace the Sprint 14 "suggested gate for revisiting options" paragraph (paper-trading success + regime cycles + tax plan) with Russ's stated posture: Russ chooses manually and informs Wolf; the desk does not propose criteria, does not auto-promote. Extend by symmetry to every rail relaxation. Wolf.md Operating Principles "constitution" bullet gets a one-sentence rail-relaxation-authority clause parallel to the existing mode-switch authority clause. No contract changes; no classifier bump. | Completed  |
 
 ## Confirmed Decisions
 
@@ -2053,24 +2054,24 @@ rail as written above.
   declare `symbol_scope: informational-only` to
   make the read / no-trade boundary explicit.
 - **Sprint 13's three follow-up questions are
-  closed in this sprint, with one new follow-up
+  closed in this sprint, no new follow-up
   surfaced.** The three answered: options out
   (Option A), K-1 issuers out (with BDC carve-
-  out), class-based deny-list kept. The new
-  follow-up: **at what point should Russ
-  revisit options?** Russ said "until I am
-  comfortable they can be done safely and won't
-  smoke me at the end of the year" — that is a
-  trigger, not a date. Suggested gate for a
-  future sprint: after multi-week paper-trading
-  success on the equity book, with Strat Journal
-  divergence inside floor across at least two
-  regime cycles, with a documented options-tax
-  plan (probably 1256-only — i.e., reintroduce
-  only broad-based index options for the
-  favorable 60/40 treatment and accept Form
-  6781). No action required now; surface when
-  the paper-trading promote condition is met.
+  out), class-based deny-list kept. **On
+  revisiting options: Russ decides manually and
+  informs Wolf when options are OK to trade
+  (clarified Sprint 15).** The desk does not
+  propose criteria, does not auto-promote, does
+  not prepare a recommendation absent a Russ
+  prompt — and Wolf does not on his own
+  initiative ask "is now the time?" The trigger
+  is a Russ directive in Quant Lab HQ, full
+  stop. The same posture extends by symmetry to
+  every other rail relaxation (re-allowing K-1
+  issuers, ADRs, foreign-listed instruments,
+  crypto, etc.): rail relaxations of any kind
+  are Russ-only directives, never desk- or
+  Wolf-initiated. See Sprint 15 Decisions.
 - **No new architectural carve-outs.** Idea Man's
   external-read carve-out (Sprint 8) and
   Improvement Desk's cross-bank-read carve-out
@@ -2141,3 +2142,90 @@ rail as written above.
   version. Carry the reversibility property
   forward; rail decisions should not require
   a prompt rewrite to undo.
+
+## Sprint 15 Decisions
+
+- **Rail relaxations are Russ-only directives, by
+  symmetry with mode-switch authority.** Sprint 14
+  closed with a "suggested gate" paragraph that
+  proposed criteria for revisiting options
+  (paper-trading success + regime cycles + tax
+  plan). Russ rejected the suggestion: he will
+  choose manually and inform Wolf when options
+  are OK to trade. The same posture extends to
+  every other rail relaxation — re-allowing K-1
+  issuers, ADRs, foreign-listed instruments,
+  crypto, raising the leverage cap, raising the
+  per-trade-risk cap, anything else that loosens
+  a hard rail. **The desk does not propose
+  criteria, does not auto-promote on observed
+  conditions, does not prepare a recommendation
+  absent a Russ prompt, and Wolf does not
+  initiate the conversation.** The trigger is a
+  Russ directive in Quant Lab HQ, full stop.
+  Rail *tightenings* (adding an excluded class,
+  lowering a cap, narrowing a universe) remain
+  Russ-only as well, but Wolf may propose them
+  via `[BUDGET]` / `[ESCALATION]` if he sees
+  evidence justifying a tighter rail — proposing
+  a tighter rail is conservative and does not
+  carry the desk-initiative risk that proposing
+  a relaxation does.
+- **Symmetry with the mode-switch authority is
+  intentional.** Russ-only `sim → live` (Sprint 1
+  / Sprint 13 reaffirmation) and Russ-only rail
+  relaxation (Sprint 15) sit in the same
+  authority class: irreversible-feeling decisions
+  whose downside is asymmetric. Wolf can flatten
+  unilaterally (live → sim) and Wolf can propose
+  tighter rails — both move the desk *toward*
+  safety. The other direction in each case is
+  Russ-only.
+- **No contract changes; no classifier bump; no
+  per-desk rewiring.** Sprint 15 is a single
+  one-sentence edit to Wolf.md Operating
+  Principles plus a memory correction (replacing
+  the Sprint 14 "suggested gate" paragraph with
+  Russ's stated posture, and adding this
+  decisions section). Every other desk inherits
+  the rail-relaxation-authority rule via Wolf's
+  existing single-escalation-path role —
+  personas escalate to Wolf, Wolf relays to Russ,
+  Russ decides; no other persona prompt needs to
+  state the rule because no other persona can
+  actuate a rail change in the first place.
+- **Future rail-extension sprints use this
+  template.** Any future Sprint-13/14-style rail
+  change (new exclusion, new allowed class,
+  parameter change to an existing rail) is
+  written exclusively as a response to a Russ
+  directive, never as a Wolf-initiated
+  recommendation or a desk-initiated proposal.
+  Improvement Desk's prompt/contract evolution
+  flag (Sprint 11) explicitly does *not* extend
+  to rail relaxations — Improvement Desk
+  observes patterns and surfaces them as
+  *advisory* cross-posts to Wolf, who relays to
+  Russ if and only if Russ has indicated the
+  rail is on the table.
+
+## Gotchas Learned in Sprint 15
+
+- **"Suggested gate" language in memory is
+  hazardous.** A suggestion captured in memory
+  can look like policy in a later session if the
+  next reader doesn't catch the framing. Sprint
+  15's first action was to delete the Sprint 14
+  suggested-gate paragraph rather than annotate
+  it. Lesson: capture suggestions in memory only
+  when they are an active open question Russ has
+  not yet ruled on; the moment Russ rules, the
+  suggestion is removed or rewritten in place.
+  Avoid "we recommended X, Russ said Y" framings
+  that leave both visible — keep memory in the
+  current state, not the deliberation history.
+- **Rail-relaxation authority belongs in Wolf's
+  prompt, not in every persona prompt.** The
+  single-escalation-path rule (persona → Wolf →
+  Russ) means the rule only needs to be stated
+  in one place. Don't propagate it.
