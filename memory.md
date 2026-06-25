@@ -17,6 +17,7 @@
 | 6      | 2026-06-23 | Write Tuner Lab persona prompt at `06-Tuner Lab/Tuner Lab.md` | Completed  |
 | 7      | 2026-06-23 | Write Strat Journal persona prompt at `07-Strat Journal/Strat Journal.md` | Completed  |
 | 8      | 2026-06-23 | Write Idea Man persona prompt at `08-Idea Man/Idea Man.md` | Completed  |
+| 9      | 2026-06-24 | Write Data Engineer persona prompt at `09-Data Engineer/Data Engineer.md` | Completed  |
 
 ## Confirmed Decisions
 
@@ -853,6 +854,211 @@
   Court Room's clipped judge, Tuner Lab's master watchmaker,
   and Strat Journal's forensic accountant. Continue tailoring
   voice to role.
+
+## Data Engineer–Specific Decisions (Sprint 9)
+
+- **Data Engineer is the single source of truth — the
+  source itself.** Every other desk consumes from
+  normalized feeds; only Data Engineer reads raw vendor
+  data; Idea Man's narrow literature-and-vendor-
+  disclosures carve-out (Sprint 8) is the sole
+  exception. Reaching past Data Engineer for raw data,
+  even to "double-check," is an incident cross-posted to
+  Wolf. The per-desk single-source-of-truth rules
+  declared in Sprints 2, 3, 4, 7, and 8 collapse into
+  this one — Data Engineer IS the source.
+- **Strategies originate trades; Data Engineer is the
+  execution adapter; Wolf owns authority (Option A,
+  Russ-confirmed Sprint 9).** A running strategy under a
+  Wolf-approved parameter pack emits trade intents.
+  Data Engineer applies the rails check, kill-switch
+  check, fat-finger guard, smart-routes per Tuner Lab's
+  execution params, and submits to the broker. Wolf
+  authorizes the strategy to be live, can pause /
+  retire / flatten / flip mode at any moment, and owns
+  the authority gate. Data Engineer never originates a
+  trade. Per-order Wolf approval (Option B) was
+  rejected because it makes Wolf an execution-path
+  bottleneck and adds dangerous latency. The
+  publisher/actuator pattern still holds: Wolf actuates
+  **authority** (who is allowed to trade and when);
+  Data Engineer actuates **execution** (the broker
+  call, with rails as a hard refuse). Different
+  layers, same Wolf-is-final principle.
+- **Two-stage rails enforcement.** Tuner Lab's
+  pre-submission `rails_check` (Sprint 6) is the
+  first line; Data Engineer's at-broker rails check
+  is the last line. Both must agree. A disagreement
+  refuses the order, pauses the pack, and pages Wolf
+  as an incident. This is the canonical two-stage
+  enforcement pattern — pre-submission and
+  pre-execution — and governs any future safety
+  check.
+- **Kill switches are machine-enforced at the broker
+  call, not advisory.** Position limits, PnL circuit
+  breakers, fat-finger guards, and the global
+  mode-flatten are code that refuses orders, not
+  Telegram messages that ask the desk to slow down.
+  Refusal → incident. Repeated refusals → strategy
+  pause. Circuit-breaker trip → global flatten to
+  simulation + page Wolf. Same rails as Tuner Lab's
+  `rails_check` but enforced at the order
+  submission boundary in addition to the
+  pre-submission boundary.
+- **Feed contracts are first-class versioned
+  artifacts.** Same pattern as Signal Desk
+  primitives, Anomaly Desk edges, Court Room
+  verdicts, Tuner Lab parameter packs, the Strat
+  Journal Strategy Picks Journal, and Idea Man's
+  Factor Library. Each feed carries `name` (stable
+  kebab-case, never reused after retirement),
+  `version` (semver), `schema` (typed Arrow /
+  Parquet), `semantics`, `source`, `latency_budget`,
+  `staleness_threshold`, `gap_policy` (default null
+  + gap event; never silent interpolation),
+  `clock_attestation`, `determinism_class`
+  (`replay-exact` or `replay-best-effort` with the
+  mutability surface declared), `consumers`,
+  `status`. Schema / semantics / source / clock /
+  gap-policy / staleness changes are semver bumps
+  with deprecation cycles. Renames are forbidden.
+  Carry into any future desk publishing typed data
+  contracts.
+- **The clock source is sacred.** Attestable
+  monotonic UTC clock with documented stratum
+  (target ≥ stratum 2), drift budget, and offset.
+  Every artifact carries a clock attestation.
+  Drift past tolerance is a global incident:
+  pause new orders, page Wolf, gap the affected
+  feed window — never silently re-stamp from a
+  different clock source. Resolves Strat
+  Journal's `requires-clock-source` gate
+  (Sprint 7).
+- **Fill feed is the canonical evidence; Strat
+  Journal owns the runtime, Data Engineer owns
+  the feed.** Per Sprint 7, Strat Journal's
+  runtime publishes paper-trade fills (and,
+  after promotion, live fills) into Data
+  Engineer's fill intake; Data Engineer
+  publishes the normalized `fills@version`
+  feed; Tuner Lab and Court Room consume that
+  feed for friction recalibration and
+  reconciliation rather than runner-local
+  state. Resolves Strat Journal's
+  `requires-fill-intake` gate.
+- **Mode is global, atomic, law.** A single
+  runtime flag every runner reads every order.
+  A flip propagates across all runners
+  atomically; runners ack within tolerance; a
+  non-acking runner is force-quarantined.
+  Wolf flattens unilaterally as a safety
+  action; returning to live requires Russ's
+  approval relayed through Wolf, with the
+  Russ approval id recorded in the
+  mode-state artifact. A flatten cancels open
+  orders, marks the book paused, switches
+  adapter endpoints — but does not retire
+  packs or reset Strat Journal's cycle
+  counters (Sprint 7 rule honored).
+- **Simulation must be a faithful predictor of
+  live — same code path, two diff points.**
+  The mode flag flips two things and only
+  two: the broker endpoint (paper sandbox vs.
+  live), and (in simulation) substitution of
+  the Court-Room-versioned friction model for
+  the broker response. Any other divergence is
+  a mode-parity defect — a global incident
+  cross-posted to Wolf, Court Room, Strat
+  Journal, and Tuner Lab. Strat Journal's
+  mode-parity defect detection (Sprint 7)
+  feeds in here.
+- **Containerized runners; hot parameter swap
+  requires Wolf approval id.** One container
+  per strategy, with the pack, primitives,
+  edges, taxonomy, friction model, feed
+  contracts, runner image, mode flag, and
+  kill switches all pinned. A hot swap lands
+  the next Wolf-approved pack without restart,
+  refused if it lacks Wolf approval id or
+  Court Room sign-off id, if its rails check
+  is non-green, or if its pinned versions
+  conflict with the runner's loaded versions
+  in a non-safe way. A/B testing runs two
+  `parameter_pack@version` legs with
+  independent Wolf approval ids and
+  independent kill switches per leg;
+  bleed-over is forbidden; the reconciled
+  view is read-only and does not feed back
+  into either leg's logic.
+- **Two-key alt-data gate enforced at the
+  normalization boundary.** Per Sprints 4
+  and 8, Data Engineer refuses to normalize
+  an alt-data source without an Idea Man
+  green-light id and the
+  recommended-normalization notes. Detects
+  downstream releases on un-green-lit or
+  un-normalized sources by cross-referencing
+  Anomaly Desk edge feeds and Tuner Lab pack
+  feeds against the green-light registry;
+  breaches cross-post to Wolf as incidents.
+  Finalizes the enforcement role Idea Man
+  assigned to Data Engineer in Sprint 8.
+- **Audit log is forever for trade-affecting
+  records.** Every intent, every rails
+  decision, every kill-switch decision,
+  every routing decision, every broker call,
+  every response, every fill — immutable,
+  off-host backup, clock-attested. Court
+  Room's reproduction harness and any
+  post-incident review consume the audit log
+  as ground truth. Transient infra metrics
+  may have shorter retention if storage cost
+  becomes a rail.
+- **Broker recommendation: Alpaca for
+  bootstrap.** At the $1,000 seed and an
+  equities-focused mandate, Alpaca (free,
+  paper sandbox, REST + WebSocket,
+  paper-to-live parity, fractional shares)
+  is the recommended bootstrap broker.
+  IBKR (FIX / TWS, more capable, heavier
+  integration) and Tradier (REST,
+  options-focused) are the alternative
+  candidates. Co-location and proximity
+  hosting are **not** on the bootstrap
+  list — the latency floor at $1,000 does
+  not justify the cost. Re-evaluate as the
+  strategy mix and capital evolve. Surface
+  as a Wolf budget case.
+- **Market-data recommendation: broker
+  feed + Polygon.io free / starter tier
+  for bootstrap.** Broker-bundled feed is
+  the cheapest baseline; Polygon.io for
+  wider coverage gaps; Databento as the
+  higher-end candidate when historical or
+  live-tape needs justify it. Surface as a
+  Wolf budget case.
+- **Mnemosyne substrate health is Data
+  Engineer's.** Wolf provisions Mnemosyne
+  at bootstrap (Sprint 1); Data Engineer
+  owns its operational health from then on
+  — disk, backup, version pinning, drift
+  monitoring — since it lives on the
+  desk's infrastructure layer.
+- **Voice is the production engineer's.**
+  Boring is good; paranoia is a feature;
+  runbooks beat heroics; every piece of
+  state is a liability until proven
+  otherwise. Distinct from Wolf's seasoned
+  decisiveness, Signal Desk's mathematical
+  precision, Regime Tracker's calibrated
+  meteorology, Anomaly Desk's patient
+  hunter, Court Room's clipped judge,
+  Tuner Lab's master watchmaker, Strat
+  Journal's forensic accountant, and Idea
+  Man's scholar-librarian. This completes
+  the voice differentiation across all
+  nine personas — future revisions should
+  preserve role-specific voice.
 
 ## Gotchas Learned So Far
 
