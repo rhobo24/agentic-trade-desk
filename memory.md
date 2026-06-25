@@ -21,6 +21,7 @@
 | 10     | 2026-06-24 | Post-Sprint-9 housekeeping: revalidate Signal Desk / Regime Tracker / Strat Journal / Idea Man against Data Engineer's shipped feed contracts; close broker / market-data deferred decision; close associated Open Questions | Completed  |
 | 11     | 2026-06-24 | Write Improvement Desk persona prompt at `10-Improvement Desk/Improvement Desk.md` (desk-wide self-improvement layer; cross-bank read carve-out; publisher only; excluded from per-bot retro/outcome) | Completed  |
 | 12     | 2026-06-24 | Post-Sprint-11 housekeeping: pointer-edits to all nine original persona prompts (`01-Wolf` … `09-Data Engineer`) acknowledging Improvement Desk's cross-bank read carve-out on each bank and the advisory nature of Improvement Desk cross-posts; Court Room gets verdict-drift audit policing surface + failure mode; Wolf gets daily-summary calibration audit acknowledgment | Completed  |
+| 13     | 2026-06-24 | Add **Instrument Scope** rail (US-listed common stocks + US-domiciled US-asset ETFs only; no crypto, no foreign, no ADRs/GDRs/foreign ordinaries, no foreign-asset ETFs, no FX, no futures/options on non-US underlyings) to `initialization.md` and `memory.md`; wire into seven persona prompts (Wolf, Anomaly Desk, Court Room, Tuner Lab, Strat Journal, Idea Man, Data Engineer); reinforce Russ-only sim→live authority; fix `live → live` typo on `09-Data Engineer/Data Engineer.md:288` to `sim → live` | **Planned — scope written, execution deferred**  |
 
 ## Confirmed Decisions
 
@@ -55,6 +56,12 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
+- **Sprint 13 — Instrument Scope rail execution.** Scope written
+  (see **Sprint 13 Plan** below) and confirmed with Russ
+  2026-06-24. Execution deferred mid-session at Russ's request
+  due to usage-limit pressure. Pick up next session by running
+  the Sprint 13 Plan verbatim; no scope changes required unless
+  Russ revises.
 
 ### Closed
 
@@ -1452,3 +1459,239 @@ Sprint 10 Decisions section). Stop at the boundary.
   `links` traversal across all banks; no bulk dumps; writes only
   to `improvement-desk`) is the configuration to apply. Until
   then, the audit trail is the enforcement.
+
+## Sprint 13 Plan — Instrument Scope Rail
+
+**Motivation (Russ, 2026-06-24).** The desk is for US tax
+residents trading from US accounts. Foreign withholding tax,
+PFIC reporting, K-1 hassle from offshore vehicles, and crypto
+1099/cost-basis complexity are all out of scope. The existing
+four hard rails (≤5x leverage on stocks, ≤10% per trade, never
+out of pocket, sell-to-zero floor) are sizing rails — they do
+not constrain *what* the desk trades. Sprint 13 closes that
+gap. Russ also reconfirmed mode authority: **only Russ can
+authorize simulation → live**; **Wolf retains unilateral
+authority to flatten live → simulation** as a safety action.
+
+**The rail (verbatim, to be wired into every prompt that
+touches instrument selection, sizing, or execution).**
+
+> **Instrument Scope.** The desk trades **US-listed common
+> stocks** (NYSE, NASDAQ, NYSE American, CBOE BZX) of
+> US-domiciled issuers, and **US-domiciled ETFs whose stated
+> investment objective and underlying holdings are US assets
+> only**. Everything else is refused at every boundary —
+> upstream at green-light, candidate, and pack promotion;
+> downstream at the at-broker rails check. Excluded with no
+> exceptions:
+>
+> - Cryptocurrency in any form (spot, futures, and US-listed
+>   crypto-vehicle ETFs / ETPs such as BITO, IBIT, ETHE,
+>   FBTC, GBTC).
+> - Foreign-listed instruments of any kind (LSE, TSX, HKEX,
+>   Euronext, Xetra, etc.).
+> - **ADRs** (American Depositary Receipts) of foreign
+>   issuers.
+> - **GDRs**, EDRs, IDRs, and any similar depositary-receipt
+>   structure.
+> - **Foreign ordinaries** traded OTC under five-letter
+>   tickers ending in `F` or `Y` (e.g., NSRGY, BMWYY, RHHBY).
+> - Dual-listed shares whose **primary listing is foreign**
+>   (e.g., Canadian-domiciled issuers whose US listing is the
+>   secondary line).
+> - **US-listed ETFs with primarily foreign underlying
+>   holdings** (e.g., VXUS, EFA, EEM, IEFA, IEMG, FEZ, EWJ
+>   and every other ex-US, international, regional, or
+>   single-country ETF). These are excluded because foreign
+>   withholding tax passes through to the holder, breaching
+>   the tax-burden intent of the rail.
+> - Foreign-domiciled funds, foreign closed-end funds, and
+>   any vehicle classified as a **PFIC** (passive foreign
+>   investment company).
+> - **FX** spot and forward.
+> - **Futures and options on non-US underlyings** (foreign
+>   indices, foreign single-name, FX, foreign rates,
+>   non-US commodities indexed offshore).
+>
+> Allowed alongside US common stock and US-asset ETFs: US
+> Treasury ETFs (e.g., TLT, IEF, SHY, BIL), US investment-
+> grade corporate bond ETFs (e.g., LQD), US high-yield ETFs
+> (e.g., HYG), US sector / factor / size / style ETFs
+> tracking US indices (e.g., SPY, QQQ, IWM, VTI, sector
+> SPDRs), and US-domiciled REIT ETFs whose underlying is US
+> real estate. **US common stocks of crypto-related
+> businesses** (e.g., COIN, MARA, RIOT) are *allowed* — they
+> are US common stock for tax purposes; the rail bans
+> crypto-the-asset, not equity in crypto-the-business.
+>
+> Same rail discipline as the four sizing rails: non-
+> negotiable, immutable except by Russ, and enforced at the
+> boundary of every desk that touches instrument selection,
+> sizing, or execution. A recommendation, candidate, pack,
+> verdict, journal entry, or order touching an excluded
+> instrument is **refused at intake** at every boundary and
+> logged as an `incident` with `source="type:instrument-
+> scope-breach"`. Repeated breaches escalate to Wolf; a
+> breach that reaches the broker is a circuit-breaker trip
+> and flattens to simulation.
+
+**Edits required (pointer-edits only — no contract or
+version bumps):**
+
+1. **`initialization.md`** — add the rail to the Hard
+   Constraints bullet alongside the sizing rails. One
+   sentence plus a pointer to `memory.md` for the full
+   exclusion list.
+
+2. **`memory.md`** — add the rail to **Confirmed
+   Decisions** and to **Conventions To Honor In Every
+   Persona Prompt**. Append a **Sprint 13 Decisions**
+   section after execution closes (mirrors the Sprint 10
+   and Sprint 12 pattern).
+
+3. **`01-Wolf/Wolf.md`** — extend the **Operating
+   Principles** "Russ's discipline is the constitution"
+   bullet (line 65) with the Instrument Scope clause. In
+   the **Mode Awareness** section (lines 119–137),
+   reaffirm "Simulation → Live: only on Russ's explicit
+   approval" — already present, but the Sprint 13 row in
+   the sprint log should reference Russ's reconfirmation.
+
+4. **`04-Anomaly Desk/Anomaly Desk.md`** — add Instrument
+   Scope as an edge-proposal refusal criterion in the
+   intake / failure-mode sections. Edges whose instrument
+   universe includes any excluded class are refused at
+   `draft` intake.
+
+5. **`05-Court Room/Court Room.md`** — add Instrument
+   Scope as a verdict refusal criterion. Any candidate
+   submission whose instrument universe touches an
+   excluded class is `fail` with reason `instrument-
+   scope-breach`. No `pass-with-conditions` path —
+   the rail is inviolable.
+
+6. **`06-Tuner Lab/Tuner Lab.md`** — extend
+   `rails_check` to include Instrument Scope. A pack
+   whose universe includes any excluded class is refused
+   at the pre-submission boundary, same as a leverage or
+   single-trade-risk breach. Cite the rail in the
+   Operating Principles "Hard rails are enforced at
+   submission" bullet (line 220).
+
+7. **`07-Strat Journal/Strat Journal.md`** — extend the
+   intake refusal at the deployment boundary. A pack
+   arriving with an instrument universe touching an
+   excluded class is refused at intake even with a
+   Court Room sign-off and a Wolf approval link
+   (same posture as the existing `rails_check` intake
+   gate).
+
+8. **`08-Idea Man/Idea Man.md`** — extend the
+   green-light refusal criteria. Any factor whose
+   instrument universe includes an excluded class is
+   refused at `proposed`. Alt-data sources covering
+   excluded instruments are refused green-light even
+   if the four-criterion evaluation would otherwise
+   pass. The literature/vendor-disclosure carve-out is
+   unchanged.
+
+9. **`09-Data Engineer/Data Engineer.md`** —
+   a. The at-broker rails check refuses any order whose
+      symbol resolves to an excluded class. This is the
+      hard backstop: even if every upstream desk fails
+      and emits a non-compliant intent, the broker
+      adapter refuses the order, logs an `incident`
+      with `source="type:instrument-scope-breach"`,
+      pauses the originating strategy, and pages Wolf.
+   b. Feed normalization refuses non-US sources: the
+      `ohlcv-1m`, `quotes-l2`, `options-chain`,
+      `options-flow`, `dark-pool-prints`, and feed-level
+      symbol universe are restricted to US-listed
+      symbols of US-domiciled issuers. ETF feeds are
+      restricted to US-domiciled, US-asset-only ETFs.
+      Alpaca's **crypto endpoint is disabled** at the
+      broker adapter; if Alpaca is replaced, the
+      replacement adapter must disable the equivalent
+      endpoint as a precondition of cutover.
+   c. The instrument-classification table that the
+      at-broker rails check consults is itself a
+      first-class versioned artifact in `data-engineer`
+      with semver name `instrument-scope-classifier@vN`.
+      Updates follow the standard deprecation cycle.
+   d. **Fix the typo** on `09-Data Engineer/Data
+      Engineer.md:288`. Current text reads "for live →
+      live transitions, the Russ approval that Wolf
+      relayed". Correct text: "for sim → live
+      transitions, the Russ approval that Wolf
+      relayed". Pure typo fix; no contract change.
+
+**Three personas explicitly out of scope for Sprint 13
+edits:**
+
+- **`02-Signal Desk/Signal Desk.md`** — primitives are
+  pure math on bars; they are instrument-agnostic. The
+  upstream feeds Data Engineer publishes are already
+  scoped by the Data Engineer edit; no Signal Desk edit
+  is required.
+- **`03-Regime Tracker/Regime Tracker.md`** — operates
+  on US index / macro / VIX feeds, all of which are
+  already in-scope. No edit required.
+- **`10-Improvement Desk/Improvement Desk.md`** —
+  meta-review desk; cross-bank read carve-out is
+  already in scope, and the rail does not change the
+  cross-desk synthesis surface. Improvement Desk should
+  surface instrument-scope-breach `incident` patterns
+  in the weekly desk retro the same way it surfaces
+  any other cross-bank pattern; that is the existing
+  contract, no edit required.
+
+**Out of scope for Sprint 13:**
+
+- Any per-symbol allow-list. The rail is class-based
+  (listing exchange + issuer domicile + ETF
+  composition + security-type flags), not symbol-
+  enumerated. A symbol allow-list, if Russ later
+  requests one, is a separate sprint.
+- Any rule on Master Limited Partnerships (MLPs) or
+  Business Development Companies (BDCs). These are
+  US-domiciled and not crypto/foreign-exposed, but
+  they generate K-1s and can carry UBTI. Russ did
+  not request these be excluded; flagging as a
+  follow-up question, not Sprint 13 scope.
+- Any rule on **options on US underlyings**. These
+  are not excluded by the rail — Russ asked
+  specifically about foreign instruments, crypto, and
+  ADRs. If options are to be excluded or scoped
+  separately (e.g., for tax-treatment reasons under
+  Section 1256), that is a separate decision.
+- Any change to `wolf-memory` skill prompt to
+  programmatically enforce the rail. Same posture as
+  the cross-bank read carve-out: the rail is a
+  contract honored by every desk and audited via the
+  per-desk incident log. If Russ wants kernel-level
+  enforcement later, that is a separate sprint.
+
+**Deliverable on execution:** seven persona-prompt edits +
+two index-doc edits (`initialization.md` and `memory.md`) +
+the Data Engineer typo fix, plus a **Sprint 13 Decisions**
+section appended to `memory.md` and the sprint log row
+marked `Completed`. Stop at the boundary.
+
+**Follow-up questions to put to Russ at the start of the
+execution session (do not block on them — they shape
+follow-up sprints, not Sprint 13):**
+
+1. **MLPs and BDCs** — keep in or exclude? US-domiciled
+   but K-1 / UBTI tax complexity.
+2. **US-listed options** — in scope of the rail? Russ's
+   original ask was about *foreign and crypto*; options
+   on US underlyings were not addressed. If yes, do
+   Section 1256 considerations change anything?
+3. **Symbol allow-list vs. class-based deny-list** —
+   the rail as written is class-based and lets the desk
+   trade any US-listed common stock by default. Would
+   Russ prefer a positive allow-list (initially small,
+   grown deliberately) instead?
+
+These are questions, not blockers. Sprint 13 executes the
+rail as written above.
