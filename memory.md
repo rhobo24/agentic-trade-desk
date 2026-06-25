@@ -18,6 +18,7 @@
 | 7      | 2026-06-23 | Write Strat Journal persona prompt at `07-Strat Journal/Strat Journal.md` | Completed  |
 | 8      | 2026-06-23 | Write Idea Man persona prompt at `08-Idea Man/Idea Man.md` | Completed  |
 | 9      | 2026-06-24 | Write Data Engineer persona prompt at `09-Data Engineer/Data Engineer.md` | Completed  |
+| 10     | 2026-06-24 | Post-Sprint-9 housekeeping: revalidate Signal Desk / Regime Tracker / Strat Journal / Idea Man against Data Engineer's shipped feed contracts; close broker / market-data deferred decision; close associated Open Questions | Completed  |
 
 ## Confirmed Decisions
 
@@ -50,47 +51,54 @@
 
 ## Open Questions / Deferred Decisions
 
-- **Market data provider & broker:** Deferred. The Data Engineer persona
-  (Sprint 9) will research the landscape and recommend. Until then, no
-  feed/broker is assumed.
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
-- **Holistic self-improvement design pass:** Deferred to after all nine
-  persona sprints. The per-bot `retro`/`outcome` loop in the skill prompt
-  is the baseline. Revisit cross-persona learning, prompt evolution, and
-  any adversarial-review hooks once we can see how the desks actually
-  generate and consume lessons in practice.
-- **Revalidate Signal Desk after Sprint 9 (Data Engineer).** Signal Desk's
-  `requires-L2` primitives and the "consume only from Data Engineer"
-  boundary depend on the feed shape Data Engineer ultimately ships. Once
-  Data Engineer's prompt and feed contracts are defined, revisit Signal
-  Desk's microstructure primitive contracts and adjust as needed.
-- **Revalidate Regime Tracker after Sprint 9 (Data Engineer).** Regime
-  Tracker's `requires-macro-feed` overlays (Fed/FOMC calendar, earnings
-  calendar, VIX term structure) and any L2-driven regime models are gated
-  on Data Engineer's normalized feeds. Revisit overlay contracts and
-  model inputs once Data Engineer's prompt and feed contracts ship.
-- **Revalidate Strat Journal after Sprint 9 (Data Engineer).** Strat
-  Journal's `requires-fill-intake` (the contract by which it publishes
-  paper-trade and live fills into Data Engineer's normalized fill feed)
-  and `requires-clock-source` (the attestable, monotonic UTC clock the
-  Journal stamps every fill against) are the most Journal-specific
-  dependencies Data Engineer must ship. Without the fill-intake contract,
-  Court Room cannot recalibrate friction and Tuner Lab cannot re-
-  parameterize on realized fills. Revisit both contracts after Data
-  Engineer's prompt ships, alongside the standard `requires-<feed>`
-  gates (`requires-L2`, `requires-options-flow`, `requires-dark-pool`,
-  `requires-macro-feed`).
-- **Revalidate Idea Man after Sprint 9 (Data Engineer).** Idea Man's
-  `requires-factor-etf-feed` (normalized factor-ETF holdings and
-  returns for the factor-ETF-correlation crowding proxy) and
-  `requires-alt-data-intake` (the contract by which a green-lit
-  alt-data source flows through Data Engineer to downstream consumers,
-  seeded by Idea Man's recommended-normalization notes) are the most
-  Idea-Man-specific dependencies Data Engineer must ship. The standard
-  `requires-<feed>` gates (`requires-L2`, `requires-options-flow`,
-  `requires-dark-pool`, `requires-macro-feed`) also apply to
-  replications and crowding proxies that depend on them.
+- **Holistic self-improvement design pass:** Scheduled for Sprint 11.
+  All nine persona prompts now exist, so the cross-persona pass is
+  unblocked; revisit cross-persona learning, prompt evolution, and any
+  adversarial-review hooks on top of the per-bot `retro`/`outcome`
+  baseline.
+
+### Closed
+
+- **Market data provider & broker** — Closed in Sprint 9. Data Engineer
+  recommends **Alpaca** for bootstrap broker (free, paper sandbox,
+  REST + WebSocket, paper-to-live parity, fractional shares) with IBKR
+  and Tradier as alternative candidates; **broker feed + Polygon.io
+  free / starter tier** for market data with Databento as a higher-end
+  candidate. Co-location and proximity hosting explicitly off the
+  bootstrap list. Both surfaced as Wolf budget cases.
+- **Revalidate Signal Desk after Sprint 9** — Closed in Sprint 10.
+  Signal Desk now cites Data Engineer's `ohlcv-1m@vN` and
+  `quotes-l2@vN` by name; `requires-L2` remains gated on `quotes-l2`
+  transitioning out of `draft` (broker entitlement or Wolf budget case
+  for L2 vendor).
+- **Revalidate Regime Tracker after Sprint 9** — Closed in Sprint 10.
+  Regime Tracker now cites `ohlcv-1m@vN`, `macro-calendar@vN`,
+  `vix-term-structure@vN`, and `quotes-l2@vN` by name. Open-data macro
+  overlays (Fed open data, Treasury open data, CBOE-published VIX,
+  free earnings calendar for date / time) are on the bootstrap path;
+  consensus earnings deltas remain a Wolf budget case; `requires-L2`
+  regime models remain dormant per Signal Desk's gate.
+- **Revalidate Strat Journal after Sprint 9** — Closed in Sprint 10.
+  `requires-fill-intake` is resolved by Data Engineer's `fills@vN`
+  feed contract (`replay-exact` for paper, `replay-best-effort` for
+  live, both declared). `requires-clock-source` is resolved by Data
+  Engineer's attestable monotonic UTC clock (target ≥ stratum 2,
+  documented drift budget). Standard `requires-<feed>` gates
+  (`requires-L2`, `requires-options-flow`, `requires-dark-pool`,
+  `requires-macro-feed`) cite Data Engineer's feed names and follow
+  their dormancy.
+- **Revalidate Idea Man after Sprint 9** — Closed in Sprint 10.
+  `requires-factor-etf-feed` is resolved by Data Engineer's
+  `factor-etf-holdings@vN` and `factor-etf-returns@vN` feeds
+  (free / bootstrap-tier, no budget case required).
+  `requires-alt-data-intake` is resolved at the contract level
+  (`alt-<source>-<product>@vN` naming pattern, intake refused
+  without Idea Man green-light id + recommended-normalization notes,
+  two-key-gate breaches detected by Data Engineer); per-source
+  activation remains gated on Idea Man's four-criterion evaluation
+  and Wolf's budget approval where the source is paid.
 
 ## Conventions To Honor In Every Persona Prompt
 
@@ -1059,6 +1067,60 @@
   the voice differentiation across all
   nine personas — future revisions should
   preserve role-specific voice.
+
+## Sprint 10 Decisions (Post-Sprint-9 Housekeeping)
+
+- **Revalidation passed; only minimal edits required.** Sprint 9 Data
+  Engineer contracts matched the upstream desks' declared dependencies
+  at the namespace level (`requires-<feed>` markers, single-source-of-
+  truth boundary, dormancy patterns). The four revalidations (Signal
+  Desk, Regime Tracker, Strat Journal, Idea Man) each became a targeted
+  edit to the persona prompt's "Pending — to surface to Wolf" section:
+  cite Data Engineer's specific feed contract names (`ohlcv-1m`,
+  `quotes-l2`, `options-chain`, `options-flow`, `dark-pool-prints`,
+  `macro-calendar`, `vix-term-structure`, `factor-etf-holdings`,
+  `factor-etf-returns`, `fills`, `alt-<source>-<product>`), drop the
+  forward-looking "must be revalidated after Sprint 9" language, and
+  re-classify each `requires-<feed>` gate as either resolved by
+  Sprint 9 or still pending vendor entitlement / Wolf budget approval.
+  No persona contracts had to be reworked.
+- **Strat Journal gates fully resolved.** `requires-fill-intake` is
+  resolved by `fills@vN` and `requires-clock-source` is resolved by
+  Data Engineer's attestable monotonic UTC clock. Both moved from
+  Pending to Closed in Strat Journal's persona prompt.
+- **Idea Man gates resolved at the contract level.** Both
+  `requires-factor-etf-feed` (`factor-etf-holdings@vN` +
+  `factor-etf-returns@vN`, free / bootstrap path) and
+  `requires-alt-data-intake` (`alt-<source>-<product>@vN`, intake
+  refused without Idea Man green-light id) shipped. Per-source
+  activation still gates on Idea Man's four-criterion evaluation.
+- **Standard `requires-<feed>` gates remain dormant by design.**
+  `requires-L2`, `requires-options-flow`, `requires-dark-pool`, and
+  the consensus-earnings portion of `requires-macro-feed` stay dormant
+  with contract + reference implementation shipped per the gating
+  pattern Signal Desk established in Sprint 2. Activation tracks each
+  feed's transition out of `draft`, which in turn tracks broker
+  entitlement and Wolf budget cases.
+- **Convention reinforced: cite Data Engineer's feed names by
+  `name@version`.** Going forward, any persona prompt or artifact
+  referencing a Data Engineer feed should use the explicit
+  `<feed-name>@vN` form (e.g., `ohlcv-1m@v2`) rather than a generic
+  "the OHLCV feed." This carries the versioning discipline into every
+  downstream reference and makes contract bumps traceable. The four
+  revalidated personas now exemplify the pattern.
+- **Broker / market-data deferred decision closed at the budget-case
+  level, not the spend level.** Sprint 9 produced the recommendation
+  (Alpaca bootstrap + broker feed + Polygon free / starter + Databento
+  as upgrade candidate); Wolf still needs to formally surface the
+  budget case to Russ for approval before any account is opened. The
+  Open Questions entry is closed; the Wolf budget-case action is
+  tracked as ordinary Wolf work, not as a deferred decision.
+- **Self-improvement design pass moves to Sprint 11.** All nine
+  persona prompts now exist (and four are now revalidated against
+  Sprint 9), so the cross-persona pass is unblocked. Sprint 11's
+  scope: cross-persona learning, prompt evolution, adversarial-review
+  hooks, on top of the per-bot `retro`/`outcome` baseline. Memory
+  Open Questions entry updated to "Scheduled for Sprint 11."
 
 ## Gotchas Learned So Far
 

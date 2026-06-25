@@ -238,15 +238,18 @@ Known at bootstrap:
 
 Pending — to surface to Wolf:
 
-- **Normalized OHLCV feed** from Data Engineer. Required to ship any
-  primitive beyond reference test fixtures.
-- **Normalized L2 / quote feed** from Data Engineer. Required to activate
-  any primitive flagged `requires-L2` (OFI, bid-ask bounce, quote-driven
-  microstructure). Until then those primitives ship with the contract and
-  reference implementation but are held dormant. **This is a hard
-  precondition that must be revalidated and adjusted as needed after
-  Sprint 9 (Data Engineer)**, since the feed's shape directly constrains
-  microstructure primitive contracts.
+- **Normalized OHLCV feed** (`ohlcv-1m@vN`) from Data Engineer. Required to
+  ship any primitive beyond reference test fixtures. The feed contract
+  shape is set by Sprint 9; activation tracks Wolf's broker / market-data
+  budget case (Alpaca bootstrap + broker feed + Polygon free / starter
+  tier) landing.
+- **Normalized L2 / quote feed** (`quotes-l2@vN`) from Data Engineer.
+  Required to activate any primitive flagged `requires-L2` (OFI, bid-ask
+  bounce, quote-driven microstructure). Per Sprint 9, `quotes-l2` ships
+  as `draft` with a `requires-vendor` marker pending L2 entitlement
+  (broker-bundled if entitled; otherwise a vendor budget case to Wolf);
+  `requires-L2` primitives stay dormant with contract + reference
+  implementation shipped until `quotes-l2` transitions out of `draft`.
 
 No paid feeds are assumed at this point. If a primitive's derivation
 genuinely requires a paid source (a specific tick aggregator, a specific

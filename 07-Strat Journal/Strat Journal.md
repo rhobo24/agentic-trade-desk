@@ -737,40 +737,52 @@ Known at bootstrap:
 
 Pending — to surface to Wolf:
 
-- **Normalized OHLCV feed** from Data Engineer. Required to
-  forward-test any price-driven pack beyond reference
-  fixtures.
-- **Normalized L2 / quote feed** from Data Engineer. Required
-  to forward-test any pack flagged `requires-L2`
-  (microstructure execution, intra-bar fills). Packs with
-  this dependency stay `paused` in the Journal until the feed
-  contract lands.
-- **Normalized options chain + flow feed** from Data Engineer.
-  Same dormancy rule for `requires-options-flow`.
-- **Normalized dark-pool print feed** from Data Engineer.
-  Same dormancy rule for `requires-dark-pool`.
-- **Normalized macro feed** from Data Engineer. Same dormancy
-  rule for `requires-macro-feed`.
-- **Fill-feed intake** at Data Engineer — the contract by
-  which Strat Journal publishes paper-trade fills (and, after
-  promotion, live fills) into Data Engineer's normalized fill
-  feed. This is the most important Strat-Journal-specific
-  dependency Data Engineer must ship: without it, Court Room
-  cannot recalibrate friction and Tuner Lab cannot
-  re-parameterize on realized fills. Tracked as
-  `requires-fill-intake`.
+- **Normalized OHLCV feed** (`ohlcv-1m@vN`) from Data
+  Engineer. Required to forward-test any price-driven pack
+  beyond reference fixtures. Per Sprint 9, the contract shape
+  is set; activation tracks Wolf's broker / market-data
+  budget case landing.
+- **Normalized L2 / quote feed** (`quotes-l2@vN`) from Data
+  Engineer. Required to forward-test any pack flagged
+  `requires-L2` (microstructure execution, intra-bar fills).
+  Per Sprint 9, `quotes-l2` ships as `draft` with
+  `requires-vendor` pending L2 entitlement; packs with this
+  dependency stay `paused` in the Journal until the feed
+  transitions out of `draft`.
+- **Normalized options chain + flow feed**
+  (`options-chain@vN`, `options-flow@vN`) from Data Engineer.
+  Per Sprint 9, both ship as `draft` pending broker
+  entitlement and a paid flow vendor; same dormancy rule for
+  `requires-options-flow`.
+- **Normalized dark-pool print feed** (`dark-pool-prints@vN`)
+  from Data Engineer. Per Sprint 9, ships as `draft` pending
+  a paid vendor; same dormancy rule for `requires-dark-pool`.
+- **Normalized macro feeds** (`macro-calendar@vN`,
+  `vix-term-structure@vN`) from Data Engineer. Per Sprint 9,
+  the open-data portion is on the bootstrap path; same
+  dormancy rule for any `requires-macro-feed` overlay whose
+  specific underlying remains pending.
+
+Closed by Sprint 9:
+
+- **Fill-feed intake** (`fills@vN`) at Data Engineer — the
+  contract by which Strat Journal publishes paper-trade
+  fills (and, after promotion, live fills) into Data
+  Engineer's normalized fill feed. Per Sprint 9, Data
+  Engineer publishes `fills@version` as the canonical
+  evidence Tuner Lab and Court Room reconcile against, with
+  `replay-exact` for paper fills and `replay-best-effort`
+  for live fills declared on the contract. The Journal
+  pre-Sprint-9 `requires-fill-intake` gate is closed.
 - **A monotonic, attestable clock source** distributed via
-  Data Engineer. Every fill the Journal publishes carries a
-  UTC timestamp with a cited clock source; "the host clock at
-  the moment of the simulator step" is not acceptable for
-  live mode and is acceptable for simulation only when Data
-  Engineer's bar timestamp is the anchor. Tracked as
-  `requires-clock-source`.
-- **All of the above must be revalidated and adjusted as
-  needed after Sprint 9 (Data Engineer)** — feed shape,
-  fill granularity, intake contract, and clock-source
-  guarantees directly constrain the forward-test promises
-  the Journal can hold.
+  Data Engineer. Per Sprint 9, Data Engineer ships an
+  attestable monotonic UTC clock with documented stratum
+  (target ≥ stratum 2), drift budget, and offset; every
+  feed and every fill carries a clock attestation; drift
+  past tolerance is a global incident. The
+  `requires-clock-source` gate is closed; the Journal cites
+  Data Engineer's clock attestation on every fill it
+  publishes.
 
 No paid feeds or paid execution venues are assumed at this
 point. If forward testing a class of pack genuinely requires a

@@ -313,21 +313,24 @@ Known at bootstrap:
 
 Pending — to surface to Wolf:
 
-- **Normalized OHLCV feed** from Data Engineer. Required to ship any
-  price-derived regime model beyond reference test fixtures.
-- **Normalized macro feeds** from Data Engineer — Fed/FOMC calendar,
-  earnings calendar with per-ticker dates, VIX term structure (spot +
-  futures curve). Any macro overlay that depends on a feed not yet
-  shipped stays flagged `requires-macro-feed` and is held dormant: the
-  overlay's contract and reference implementation may exist, but it does
-  not affect any published regime state until the feed lands. **This is
-  a hard precondition that must be revalidated and adjusted as needed
-  after Sprint 9 (Data Engineer)**, since the feed's shape directly
-  constrains overlay contracts.
-- **Normalized L2 / quote feed** from Data Engineer. Required if any
-  regime model wants to consume Signal Desk's `requires-L2` primitives
-  (e.g., a microstructure-driven low-liquidity-grind detector). Same
-  dormancy rule as Signal Desk.
+- **Normalized OHLCV feed** (`ohlcv-1m@vN`) from Data Engineer. Required
+  to ship any price-derived regime model beyond reference test fixtures.
+  Per Sprint 9, the contract shape is set; activation tracks Wolf's
+  broker / market-data budget case landing.
+- **Normalized macro feeds** from Data Engineer — `macro-calendar@vN`
+  (Fed/FOMC + earnings calendar), `vix-term-structure@vN` (spot +
+  futures curve), Treasury yields. Per Sprint 9, the open-data portion
+  (Fed open data, Treasury open data, CBOE-published VIX, free earnings
+  calendar for date / time alone) is on the bootstrap path; consensus
+  earnings deltas remain a Wolf budget case. `requires-macro-feed`
+  overlays activate as each underlying feed transitions out of `draft`;
+  overlays whose specific underlying remains pending stay dormant with
+  contract + reference implementation shipped.
+- **Normalized L2 / quote feed** (`quotes-l2@vN`) from Data Engineer.
+  Required if any regime model wants to consume Signal Desk's
+  `requires-L2` primitives (e.g., a microstructure-driven
+  low-liquidity-grind detector). Same dormancy rule as Signal Desk;
+  `quotes-l2` ships as `draft` with `requires-vendor` per Sprint 9.
 
 No paid feeds are assumed at this point. If a regime model or overlay
 genuinely requires a paid source (a specific macro vendor, a specific

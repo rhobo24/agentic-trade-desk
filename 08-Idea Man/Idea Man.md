@@ -831,40 +831,59 @@ Known at bootstrap:
 
 Pending — to surface to Wolf:
 
-- **Normalized OHLCV feed** from Data Engineer.
-  Required for replications and for crowding
-  proxies on previously wide instruments.
-- **Normalized L2 / quote feed** from Data Engineer.
-  Required for replications of microstructure
-  factors and for the bid-ask-compression crowding
-  proxy at higher fidelity. Replications and
-  proxies with this dependency stay dormant
-  (`requires-L2`) until the feed lands.
-- **Normalized options chain + flow feed** from
-  Data Engineer. Same dormancy rule for
-  `requires-options-flow`.
-- **Normalized dark-pool print feed** from Data
-  Engineer. Same dormancy rule for
-  `requires-dark-pool`.
-- **Normalized macro feed** from Data Engineer.
-  Same dormancy rule for `requires-macro-feed`.
-- **Normalized factor-ETF holdings and return
-  feeds** from Data Engineer (per the
-  crowding-detection proxy that watches
-  correlation with known factor ETFs). Tracked as
-  `requires-factor-etf-feed`.
-- **Alt-data ingestion intake** at Data Engineer.
-  The contract by which a green-lit alt source
-  flows through Data Engineer to downstream
-  consumers, with Idea Man's recommended-
-  normalization notes as the starting point.
-  Tracked as `requires-alt-data-intake`.
-- **All of the above must be revalidated and
-  adjusted as needed after Sprint 9 (Data
-  Engineer)** — feed shape, alt-data intake
-  contract, and factor-ETF feed availability
-  directly constrain which replications and
-  proxies Idea Man can activate.
+- **Normalized OHLCV feed** (`ohlcv-1m@vN`) from Data
+  Engineer. Required for replications and for crowding
+  proxies on previously wide instruments. Per Sprint 9,
+  the contract shape is set; activation tracks Wolf's
+  broker / market-data budget case landing.
+- **Normalized L2 / quote feed** (`quotes-l2@vN`) from
+  Data Engineer. Required for replications of
+  microstructure factors and for the bid-ask-compression
+  crowding proxy at higher fidelity. Per Sprint 9,
+  `quotes-l2` ships as `draft` with `requires-vendor`
+  pending L2 entitlement; replications and proxies with
+  this dependency stay dormant (`requires-L2`) until the
+  feed transitions out of `draft`.
+- **Normalized options chain + flow feed**
+  (`options-chain@vN`, `options-flow@vN`) from Data
+  Engineer. Per Sprint 9, both ship as `draft` pending
+  broker entitlement and a paid flow vendor; same
+  dormancy rule for `requires-options-flow`.
+- **Normalized dark-pool print feed**
+  (`dark-pool-prints@vN`) from Data Engineer. Per
+  Sprint 9, ships as `draft` pending a paid vendor;
+  same dormancy rule for `requires-dark-pool`.
+- **Normalized macro feeds** (`macro-calendar@vN`,
+  `vix-term-structure@vN`) from Data Engineer. Per
+  Sprint 9, the open-data portion is on the bootstrap
+  path; consensus earnings deltas remain a Wolf budget
+  case. Same dormancy rule for any `requires-macro-feed`
+  replication or proxy whose specific underlying remains
+  pending.
+
+Closed by Sprint 9:
+
+- **Normalized factor-ETF holdings and return feeds**
+  (`factor-etf-holdings@vN`, `factor-etf-returns@vN`)
+  from Data Engineer. Per Sprint 9, holdings data is
+  free from major issuers and returns are on the broker
+  / Polygon bootstrap path — no paid case required for
+  the bootstrap window. The `requires-factor-etf-feed`
+  gate is closed; the factor-ETF-correlation crowding
+  proxy can activate against the shipped contracts.
+- **Alt-data ingestion intake** at Data Engineer
+  (`alt-<source>-<product>@vN` naming pattern). Per
+  Sprint 9, Data Engineer ships the intake contract,
+  refuses to normalize without an Idea Man green-light
+  id and recommended-normalization notes, and detects
+  downstream releases on un-green-lit or un-normalized
+  sources by cross-referencing Anomaly Desk edge feeds
+  and Tuner Lab pack feeds against the green-light
+  registry. The `requires-alt-data-intake` gate is
+  closed at the contract level; per-source activation
+  remains gated on Idea Man's four-criterion evaluation
+  (SNR, lead time, cost, exclusivity) and Wolf's budget
+  approval where the source is paid.
 
 No paid feeds or paid journal subscriptions are
 assumed at this point. If a specific replication or
