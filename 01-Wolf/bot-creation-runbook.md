@@ -36,7 +36,7 @@ Before any bot is created, provision the desk's shared memory via the
 4. Create the desk's banks (idempotent — must not error on re-run):
    `wolf`, `signal-desk`, `regime-tracker`, `anomaly-desk`, `court-room`,
    `tuner-lab`, `strat-journal`, `idea-man`, `data-engineer`,
-   `desk-shared`.
+   `improvement-desk`, `desk-shared`.
 5. Round-trip a verification `remember()`/`recall()` against the `wolf`
    bank. If it fails, halt and escalate to Russ before creating any bot.
 
@@ -45,18 +45,19 @@ v<version>, data_dir=<path>, banks=[…]`.
 
 ## Roster
 
-Create these eight bots, in this order, with these exact topic names:
+Create these nine bots, in this order, with these exact topic names:
 
-| # | Bot Name        | Topic Name      |
-|---|-----------------|-----------------|
-| 2 | Signal Desk     | Signal Desk     |
-| 3 | Regime Tracker  | Regime Tracker  |
-| 4 | Anomaly Desk    | Anomaly Desk    |
-| 5 | Court Room      | Court Room      |
-| 6 | Tuner Lab       | Tuner Lab       |
-| 7 | Strat Journal   | Strat Journal   |
-| 8 | Idea Man        | Idea Man        |
-| 9 | Data Engineer   | Data Engineer   |
+| #  | Bot Name         | Topic Name       |
+|----|------------------|------------------|
+| 2  | Signal Desk      | Signal Desk      |
+| 3  | Regime Tracker   | Regime Tracker   |
+| 4  | Anomaly Desk     | Anomaly Desk     |
+| 5  | Court Room       | Court Room       |
+| 6  | Tuner Lab        | Tuner Lab        |
+| 7  | Strat Journal    | Strat Journal    |
+| 8  | Idea Man         | Idea Man         |
+| 9  | Data Engineer    | Data Engineer    |
+| 10 | Improvement Desk | Improvement Desk |
 
 ## Per-Bot Procedure
 
@@ -110,21 +111,22 @@ Create these eight bots, in this order, with these exact topic names:
 
 ## Post-Bootstrap
 
-When all eight bots are created, registered, and verified:
+When all nine bots are created, registered, and verified:
 
 1. Post the **pinned roster** in Quant Lab HQ:
 
    ```
    Trade Desk Roster
-   1. Wolf            — Quant Lab HQ
-   2. Signal Desk     — Signal Desk
-   3. Regime Tracker  — Regime Tracker
-   4. Anomaly Desk    — Anomaly Desk
-   5. Court Room      — Court Room
-   6. Tuner Lab       — Tuner Lab
-   7. Strat Journal   — Strat Journal
-   8. Idea Man        — Idea Man
-   9. Data Engineer   — Data Engineer
+   1.  Wolf             — Quant Lab HQ
+   2.  Signal Desk      — Signal Desk
+   3.  Regime Tracker   — Regime Tracker
+   4.  Anomaly Desk     — Anomaly Desk
+   5.  Court Room       — Court Room
+   6.  Tuner Lab        — Tuner Lab
+   7.  Strat Journal    — Strat Journal
+   8.  Idea Man         — Idea Man
+   9.  Data Engineer    — Data Engineer
+   10. Improvement Desk — Improvement Desk
    ```
 
    Pin the message.

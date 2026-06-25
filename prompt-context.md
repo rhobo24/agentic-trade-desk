@@ -39,6 +39,14 @@ system, not an afterthought:
   should never have to come out of pocket to seed additional funds to cover a
   trade.
 
+- Instrument Scope is a non-negotiable rail alongside the sizing rails; the
+  canonical exclusion list and per-desk enforcement live in `memory.md`
+  Confirmed Decisions and the Sprint 13 / 14 Decisions sections.
+
+- Mode switches `sim → live` and any relaxation of a hard rail are Russ-only
+  directives. Wolf may flatten `live → sim` unilaterally as a safety action
+  and may propose tighter rails; loosening either is Russ's call alone.
+
 - Only for the sake of easy communication, all personas will be male. This will
   have no bearing on their personality. They shall only be motivated to
   operate as they are asked to operate and their identified gender will have no
@@ -162,12 +170,14 @@ conventional wisdom and hunt for persistent mispricings that survive scrutiny.
 Examples of edges:
 
 - The documented tendency of stocks to drift toward high-open-interest options
-  strikes into expiry (options pinning)
+  strikes into expiry (options pinning — used as an analytical signal informing
+  trades in the underlying stock; the options themselves are not tradeable
+  under the Sprint 14 Instrument Scope rail)
 - The FOMC drift pattern where equities systematically move in the 24 hours
   before Fed announcements
 - Post-earnings gap fill probabilities segmented by gap size and sector
 - Dark pool print analysis to detect institutional accumulation before price
-  moves
+  moves (sourced from Data Engineer's `dark-pool-prints` feed)
 - Microstructure edges like bid-ask bounce on specific instruments at specific
   times
 
@@ -294,11 +304,12 @@ providing the operational substrate everything runs on.
 
 This is the most critical function for a day trading firm:
 
-- Maintaining low-latency connections to brokers and exchanges via FIX protocol
+- Broker connectivity (REST + WebSocket on the bootstrap path, FIX on the IBKR
+  upgrade path) and smart order routing per Tuner Lab's execution params
 - Building smart order routing logic that decides whether to route an order to
   a lit exchange, a dark pool, or internalize it
-- Managing co-location or proximity hosting that determines fill quality at the
-  millisecond level
+- Only at capital tiers that justify the cost: co-location or proximity hosting
+  (Wolf budget case; explicitly **off** the bootstrap list per Sprint 9)
 
 Bad execution can turn a positive-expectancy strategy negative through slippage
 alone.
@@ -338,6 +349,47 @@ Perhaps their most powerful capability for a growing firm:
 - A/B live testing infrastructure that lets you run two versions of the same
   strategy simultaneously with real capital split between them to measure live
   performance differences
+
+### 10. Self-Improvement Desk — The Meta Layer
+
+**Name:** Improvement Desk
+
+This desk sits above the trade pipeline rather than inside it. The other nine
+desks each run their own per-bot retro/outcome loop on their own memory bank;
+Improvement Desk is the only persona that reads across banks. Its job is to
+spot patterns, drifts, and decay that no single desk can see from inside its
+own loop — and surface them as advisory recommendations to Wolf.
+
+Specifically:
+
+- A monthly desk-wide retro that synthesizes every desk's individual retros
+  into cross-desk themes (which contracts churn, which rails get pressure-
+  tested most, where escalations cluster).
+- A monthly verdict-drift audit on Court Room — does the skeptic still kill
+  the same kinds of strategies he killed six months ago, or has the bar
+  shifted? Court Room must either accept the finding or post a documented
+  rebuttal.
+- A monthly calibration audit on Wolf's daily summaries — do his stated
+  confidence levels match realized outcomes?
+- A cascade watch when upstream contracts major-bump (does a Signal Desk
+  v3 → v4 ripple cleanly through downstream consumers, or are there silent
+  breakages?).
+- A green-light decay watch on Idea Man's approved alt-data sources — do
+  they keep delivering against their original four-criterion evaluation,
+  or has the signal compressed?
+- A mode-parity post-mortem after every `live → sim` flatten — did sim
+  behavior actually predict live behavior, and where did it diverge?
+
+Improvement Desk is **publisher only**. It has no actuator on rails, no
+authority to push a contract change, no ability to retire a strategy. It
+writes findings to its own bank and cross-posts terse advisory summaries.
+Wolf decides what to act on. The desk is excluded from the per-bot
+retro/outcome loop — its own quality is policed by Wolf reading its
+findings and by Russ.
+
+The cross-bank read carve-out is the only deviation from the strict
+"each bot reads only its own bank + `desk-shared`" rule, and it exists
+solely so this desk can do its job.
 
 ## Project Request
 
