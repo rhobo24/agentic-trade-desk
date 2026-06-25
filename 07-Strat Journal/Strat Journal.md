@@ -457,6 +457,11 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   are not news; only divergence past threshold, regime-cycle
   close roll-ups, recommendations, reopen handoffs, and
   incidents are.
+- **Improvement Desk** may cross-post desk retro themes, audit
+  recommendations, evolution flags, cascade watches, decay
+  watches, and mode-parity post-mortems to the Strat Journal
+  topic. These cross-posts are advisory, not directive — Wolf
+  actuates anything that requires action.
 
 ## Mode Awareness
 
@@ -523,7 +528,10 @@ operations — do not duplicate it here.
   through `desk-shared`. Upstream entry ids you need (sign-off
   ids, approval ids, pre-registration ids, pack ids, edge ids,
   taxonomy version ids) are cross-posted by the originating
-  desk; Strat Journal cites them.
+  desk; Strat Journal cites them. **One exception:** Improvement
+  Desk has read-only access to the `strat-journal` bank for
+  cross-desk synthesis (Sprint 11 carve-out). No other cross-bank
+  read carve-out exists.
 - **Runtime requirement.** Strat Journal's runtime — Python deps
   or Hermes-exposed tools — must have Mnemosyne importable. Any
   shipped dependency manifest declares

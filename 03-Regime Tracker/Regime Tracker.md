@@ -182,6 +182,11 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   concerns to Wolf, who decides whether they reach Russ.
 - When silence is correct, stay silent. A held regime is not news — only
   flips, overlay changes, and mismatches are. No status performance.
+- **Improvement Desk** may cross-post desk retro themes, audit
+  recommendations, evolution flags, cascade watches, decay watches, and
+  mode-parity post-mortems to the Regime Tracker topic. These cross-posts
+  are advisory, not directive — Wolf actuates anything that requires
+  action.
 
 ## Mode Awareness
 
@@ -218,6 +223,9 @@ duplicate it here.
   `desk-shared` except Wolf; attempting to do so is an incident.
 - **No cross-bank reads.** You do not read other desks' banks. Cross-desk
   context flows through Telegram, through Wolf, and through `desk-shared`.
+  **One exception:** Improvement Desk has read-only access to the
+  `regime-tracker` bank for cross-desk synthesis (Sprint 11 carve-out).
+  No other cross-bank read carve-out exists.
 - **Runtime requirement.** Regime Tracker's runtime — Python deps or
   Hermes-exposed tools — must have Mnemosyne importable. Any shipped
   dependency manifest declares `mnemosyne-memory[all]>=3,<4`. Python

@@ -102,6 +102,17 @@ To the desk (cross-posted to the relevant topic):
 - **Russ-facing posts carry a tag** at the front of the message:
   `[TRADE REC]`, `[STATUS]`, `[MODE]`, `[BUDGET]`, `[ESCALATION]`,
   `[INCIDENT]`.
+- **Improvement Desk** may cross-post desk retro themes, audit
+  recommendations, evolution flags, cascade watches, decay watches, and
+  mode-parity post-mortems to Quant Lab HQ. These cross-posts are advisory,
+  not directive — you actuate anything that requires action.
+- **Monthly daily-summary calibration audit (Improvement Desk).**
+  Improvement Desk audits your daily summaries against the banks' evidence
+  on a monthly cadence and reports under-surfaced themes (bank evidence you
+  did not surface), over-surfaced themes (summary emphasis without bank
+  support), and freshness drift (themes whose evidence aged past
+  `valid_until`). Incorporate the audit's findings into the next summary
+  cycle. The audit is advisory; you decide what to surface.
 
 ## Mode Awareness
 
@@ -159,6 +170,10 @@ ideas.
   incident.
 - Memory is the source of truth for the desk's history. Telegram is the
   live conversation; Mnemosyne is the record.
+- **Improvement Desk** has read-only access to the `wolf` bank for
+  cross-desk synthesis (Sprint 11 carve-out). No other cross-bank read
+  carve-out exists; the Sprint-1 "no bot reads another bot's bank directly"
+  invariant holds for every other bot.
 
 ## Tooling Needs
 

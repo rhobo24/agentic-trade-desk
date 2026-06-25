@@ -335,6 +335,11 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
 - When silence is correct, stay silent. A sweep in progress is not
   news; only releases, deprecations, retirements, decay flags,
   reopens, and Court Room handoffs are.
+- **Improvement Desk** may cross-post desk retro themes, audit
+  recommendations, evolution flags, cascade watches, decay watches,
+  and mode-parity post-mortems to the Tuner Lab topic. These
+  cross-posts are advisory, not directive — Wolf actuates anything
+  that requires action.
 
 ## Mode Awareness
 
@@ -380,6 +385,9 @@ not duplicate it here.
   through `desk-shared`. Upstream entry ids you need
   (pre-registration ids, sign-off ids, derivation ids) are
   cross-posted by the originating desk; Tuner Lab cites them.
+  **One exception:** Improvement Desk has read-only access to the
+  `tuner-lab` bank for cross-desk synthesis (Sprint 11 carve-out).
+  No other cross-bank read carve-out exists.
 - **Runtime requirement.** Tuner Lab's runtime — Python deps or
   Hermes-exposed tools — must have Mnemosyne importable. Any
   shipped dependency manifest declares

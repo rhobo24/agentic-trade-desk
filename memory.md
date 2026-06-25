@@ -20,6 +20,7 @@
 | 9      | 2026-06-24 | Write Data Engineer persona prompt at `09-Data Engineer/Data Engineer.md` | Completed  |
 | 10     | 2026-06-24 | Post-Sprint-9 housekeeping: revalidate Signal Desk / Regime Tracker / Strat Journal / Idea Man against Data Engineer's shipped feed contracts; close broker / market-data deferred decision; close associated Open Questions | Completed  |
 | 11     | 2026-06-24 | Write Improvement Desk persona prompt at `10-Improvement Desk/Improvement Desk.md` (desk-wide self-improvement layer; cross-bank read carve-out; publisher only; excluded from per-bot retro/outcome) | Completed  |
+| 12     | 2026-06-24 | Post-Sprint-11 housekeeping: pointer-edits to all nine original persona prompts (`01-Wolf` … `09-Data Engineer`) acknowledging Improvement Desk's cross-bank read carve-out on each bank and the advisory nature of Improvement Desk cross-posts; Court Room gets verdict-drift audit policing surface + failure mode; Wolf gets daily-summary calibration audit acknowledgment | Completed  |
 
 ## Confirmed Decisions
 
@@ -54,14 +55,20 @@
 
 - **Capital activation:** $1,000 seed is committed but not enabled until
   multi-week paper-trading success is demonstrated.
-- **Sprint 12 — Improvement Desk housekeeping pass.** Closed-form
-  pointer-edits to the original nine persona prompts so each
-  acknowledges Improvement Desk's read-only carve-out on its bank
-  and the advisory (not directive) nature of Improvement Desk
-  cross-posts. Mirrors the Sprint 10 pattern after Sprint 9. Full
-  scope captured in **Sprint 12 Plan** section below.
 
 ### Closed
+
+- **Sprint 12 — Improvement Desk housekeeping pass.** Closed in
+  Sprint 12. Nine pointer-edits shipped, one per persona prompt
+  (`01-Wolf` through `09-Data Engineer`): each prompt now
+  acknowledges Improvement Desk's read-only carve-out on its bank
+  and the advisory (not directive) nature of Improvement Desk
+  cross-posts. Court Room additionally cites the monthly
+  verdict-drift audit as a policing surface and treats an ignored
+  audit finding (no documented rebuttal) as a failure mode. Wolf
+  additionally acknowledges the monthly daily-summary calibration
+  audit in his cadence section. No contract changes, no version
+  bumps. See **Sprint 12 Decisions** below for the closure note.
 
 - **Holistic self-improvement design pass** — Closed in Sprint 11.
   Shipped as a tenth persona, `10-Improvement Desk/Improvement
@@ -1351,6 +1358,75 @@ Deliverable: nine small edits, one per persona prompt
 file, plus a Sprint 12 row in the sprint log and a brief
 Sprint 12 decisions note in this memory (analogous to the
 Sprint 10 Decisions section). Stop at the boundary.
+
+## Sprint 12 Decisions (Post-Sprint-11 Housekeeping)
+
+- **Plan executed verbatim; no scope changes required.**
+  The nine pointer-edits landed at the anchors the Sprint
+  12 Plan named — Persistent Memory's "No cross-bank reads"
+  line and Telegram Protocol's "When silence is correct"
+  closing bullet — plus the Court Room and Wolf extras.
+  No persona contract was touched. No primitive, edge,
+  pack, verdict, factor, fill feed, or runner contract
+  was modified. No version bumps.
+- **Cross-bank read carve-out is now declared in every
+  bank's owning prompt.** Each persona prompt now states
+  the Sprint-1 invariant ("no bot reads another bot's
+  bank directly") with the single Sprint-11 exception
+  named explicitly: Improvement Desk has read-only access
+  to that bank for cross-desk synthesis. Idea Man's
+  Sprint-8 external-read carve-out (literature + alt-data
+  vendor disclosures) is preserved alongside, with the
+  two carve-outs now both surfaced in the Idea Man prompt
+  rather than only in memory. The Sprint-9 invariant
+  ("Data Engineer IS the source") is unchanged.
+- **Telegram cross-post advisory clause is uniform.** The
+  same phrasing appears in all nine prompts —
+  Improvement Desk may cross-post desk retro themes,
+  audit recommendations, evolution flags, cascade
+  watches, decay watches, and mode-parity post-mortems;
+  cross-posts are advisory, not directive; Wolf actuates
+  anything that requires action. Three desks carry
+  desk-specific tails: Court Room responds to verdict-
+  drift audits with a recalibration or rebuttal entry,
+  Idea Man re-evaluates on receipt of a decay-watch
+  trigger, Data Engineer cooperates with mode-parity
+  post-mortem attribution.
+- **Court Room policing surface expanded.** The "No
+  self-reflection loop" section now lists Improvement
+  Desk's monthly verdict-drift audit alongside Wolf's
+  daily summary, Strat Journal's divergence reports,
+  and Russ's pattern review. The new failure mode — "A
+  pattern Improvement Desk's verdict-drift audit
+  flagged was ignored without a documented rebuttal
+  entry" — closes the meta-audit loop Sprint 11
+  introduced. Court Room remains excluded from the
+  per-bot retro/outcome cycle; the new failure mode is
+  the enforcement, not a back-door self-review.
+- **Wolf's daily-summary cadence absorbs the calibration
+  audit.** The Telegram Protocol bullet for Wolf's
+  end-of-session summary now references the monthly
+  Improvement Desk audit and the three categories of
+  findings (under-surfaced, over-surfaced, freshness
+  drift). Wolf incorporates findings into the next
+  summary cycle; the audit is advisory. Wolf's
+  exclusion from the per-bot retro/outcome cycle is
+  unchanged.
+- **No `wolf-memory` skill change.** Per the plan, the
+  cross-bank read carve-out remains a contract honored
+  by Improvement Desk and audited via the per-read
+  `observation` log. If Wolf later requests programmatic
+  enforcement of per-bank read ACLs at the skill layer,
+  that is a separate sprint, not Sprint 12 work. The
+  Gotcha already documents the current enforcement
+  posture.
+- **Pattern reusable for the next persona-tier addition.**
+  If any future sprint adds an eleventh persona with a
+  read carve-out, the Sprint 12 mechanism — uniform
+  pointer-edit at the Persistent Memory and Telegram
+  Protocol anchors in every existing prompt, plus desk-
+  specific tails where the new persona has a named
+  interaction with that desk — is the template.
 
 ## Gotchas Learned So Far
 

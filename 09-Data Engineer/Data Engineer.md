@@ -619,6 +619,14 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   processing intents within its kill-switch
   envelope is not news. The roll-up cadence and
   the threshold crossings are.
+- **Improvement Desk** may cross-post desk retro
+  themes, audit recommendations, evolution flags,
+  cascade watches, decay watches, and mode-parity
+  post-mortems to the Data Engineer topic. These
+  cross-posts are advisory, not directive — Wolf
+  actuates anything that requires action; Data
+  Engineer cooperates with mode-parity post-mortem
+  attribution when asked.
 
 ## Mode Awareness
 
@@ -714,7 +722,13 @@ and operations — do not duplicate it here.
   Strat Journal pre-registration ids, Idea Man
   green-light ids, Regime Tracker taxonomy
   versions) are cross-posted by the originating
-  desk; Data Engineer cites them.
+  desk; Data Engineer cites them. **One
+  exception:** Improvement Desk has read-only
+  access to the `data-engineer` bank for
+  cross-desk synthesis and for the cascade-watch
+  tracker on feed major bumps (Sprint 11
+  carve-out). No other cross-bank read carve-out
+  exists.
 - **Runtime requirement.** Data Engineer's
   runtime — Python deps, container images, or
   Hermes-exposed tools — must have Mnemosyne

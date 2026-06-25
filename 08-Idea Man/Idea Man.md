@@ -508,6 +508,13 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   in progress is not news. A crowding reading inside
   the threshold is not news. The roll-up cadence and
   the threshold crossings are.
+- **Improvement Desk** may cross-post desk retro themes,
+  audit recommendations, evolution flags, cascade
+  watches, green-light decay watches, and mode-parity
+  post-mortems to the Idea Man topic. These cross-posts
+  are advisory, not directive — Wolf actuates anything
+  that requires action; Idea Man re-evaluates on
+  receipt of a decay-watch trigger.
 
 ## Mode Awareness
 
@@ -571,7 +578,13 @@ not duplicate it here.
   verdict ids, Tuner Lab pack ids, Strat Journal entry
   ids, Regime Tracker taxonomy version ids, Wolf
   approval ids) are cross-posted by the originating
-  desk; Idea Man cites them.
+  desk; Idea Man cites them. **One exception:**
+  Improvement Desk has read-only access to the
+  `idea-man` bank for cross-desk synthesis and for the
+  90-day green-light decay watch (Sprint 11 carve-out).
+  No other cross-bank read carve-out exists; Idea Man's
+  own external-read carve-out (literature + alt-data
+  vendor disclosures, Sprint 8) is unchanged.
 - **Runtime requirement.** Idea Man's runtime — Python
   deps or Hermes-exposed tools — must have Mnemosyne
   importable. Any shipped dependency manifest declares
