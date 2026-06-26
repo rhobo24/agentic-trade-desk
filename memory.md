@@ -27,6 +27,7 @@
 | 16     | 2026-06-25 | Pre-bootstrap alignment: align `prompt-context.md` (canonical project spec, untouched since pre-Sprint-0) and `01-Wolf/bot-creation-runbook.md` (Sprint 1 artifact) with the state of the project after Sprints 9 / 11 / 13 / 14 / 15. Adds Improvement Desk as the tenth persona in both files (missing roster row, missing bank, missing Mnemosyne bank in Step 0, miscounted "eight bots" language); adds the Instrument Scope rail and the Russ-only mode-switch / rail-relaxation authority clauses to the spec's Guiding Principles; softens the Data Engineer spec's co-location / proximity / FIX-protocol language (off the bootstrap path per Sprint 9) and the Anomaly Desk options-pinning example (not tradeable under Sprint 14). No persona-prompt edits, no contract changes, no classifier bump. | Completed  |
 | 17     | 2026-06-25 | Scope plan only — Overwatch as the eleventh persona at `11-Overwatch/Overwatch.md` (bank `overwatch`, topic `Overwatch`), plus operations-dashboard web app on the Hermes VPS. Productivity metrics by persona (model usage, tokens, est. cost, compute time, tasks/day — Overwatch metered on its own dashboard), portfolio metrics, home-page summary + top-10 ack/archive triage queue, **mobile-first responsive layout (Russ reviews on the go)**. Third cross-bank-read carve-out (after Idea Man Sprint 8 and Improvement Desk Sprint 11) with named reviewer-of-the-reviewer; publisher-only / no-actuator; persona owns metric contracts + dashboard spec, Data Engineer owns app uptime, one-time scaffold. Boundary with Improvement Desk drawn explicitly. Execution deferred to fresh session; see **Sprint 17 Plan** below. | Completed (planning) |
 | 17     | 2026-06-25 | Execution — wrote `11-Overwatch/Overwatch.md` (persona prompt, all sections per `initialization.md` Persona Prompt Conventions); fixed `initialization.md` Personas table to include Improvement Desk row 10 (Sprint 16 oversight) and added Overwatch row 11; added two Guiding Principles bullets and section #11 to `prompt-context.md` and softened the Improvement Desk closing carve-out sentence; added Overwatch row 11, bumped roster header from "nine bots" to "ten bots", and added Overwatch to the Step 0 bank list + pinned-roster template in `01-Wolf/bot-creation-runbook.md`; pointer-edited all ten existing persona prompts (Persistent Memory carve-out line + Telegram Protocol Overwatch cross-post note); **bundled scope expansion**: added "is the juice worth the squeeze?" ROI clause to Improvement Desk Operating Principles + Failure Modes, and promoted the principle project-wide to memory.md Confirmed Decisions per Russ's mid-session direction. Russ's four follow-up answers captured in `11-Overwatch/Overwatch.md`: Hermes telemetry exposure is an investigate-at-bootstrap precondition; Python-only FastAPI + thin frontend, mobile-first scaling up to desktop, Tailscale-fronted, OpenAI/Grok rate card (not Anthropic), home-rig 22GB VRAM as a Wolf-adjudicated cost lever; dashboard-local SQLite for ack/archive hot path + daily Overwatch roll-up `observation` for audit; pre-bootstrap execution confirmed. | Completed |
+| 18     | 2026-06-25 | Local-model cost lever wired into every persona. Home-rig `hobonomad.taile65287.ts.net:11435` (Docker container `ollama_latest`, host port 11435 → container 11434) hosts `qwen3.5:9b-q4_K_M` at 128K context (`num_ctx: 131072`) as a desk-wide alternative to cloud tokens. Standing decision rule: time-sensitive → cloud, no inquiry; non-time-sensitive → query local availability, dispatch if ETA is reasonable, fall back to cloud rate-card vendor (OpenAI / xAI Grok — not Anthropic) if the local instance is busy, unreachable, or would be slower. Instance serves **one task at a time**; bots check and queue politely. Wolf adjudicates ambiguity (is it time-sensitive? is the local ETA reasonable?). Overwatch meters local-vs-cloud routing per persona on the operations dashboard. Edits: `prompt-context.md` Guiding Principles (one new bullet), `memory.md` Confirmed Decisions + Platform & Environment Facts (two new entries), all 11 persona Tooling Needs sections (identical pointer clause, plus a one-line speaker variant on `01-Wolf/Wolf.md` ("you adjudicate") and on `11-Overwatch/Overwatch.md` ("you meter local-vs-cloud routing")). No contract changes; no classifier bump; no skill changes. | Completed |
 
 ## Confirmed Decisions
 
@@ -134,6 +135,26 @@
   runner or feed contract changes; Overwatch cites it when surfacing
   cost-lever candidates or spec revisions.
 
+- **Local-model cost lever (Sprint 18).** A home-rig Ollama instance
+  joined to Russ's Tailscale ring exposes `qwen3.5:9b-q4_K_M` (Q4_K_M,
+  9.7B params, native 262144 context window) at
+  `http://hobonomad.taile65287.ts.net:11435` as a desk-wide cost lever
+  against cloud tokens. Request the 128K context window with
+  `"options": {"num_ctx": 131072}`. OpenAI-compatible chat endpoint at
+  `/v1/chat/completions`; Ollama-native chat at `/api/chat`. **One task
+  at a time** — the instance serves a single inference at a time;
+  callers must check availability (`/api/ps` or a short-timeout probe)
+  and queue politely if busy. **Decision rule (per task):** (1) Is the
+  task time-sensitive? Yes → cloud, no inquiry. (2) No → query local
+  availability. (3) Available + reasonable expected ETA → local. (4)
+  Unavailable, or local ETA would exceed cloud ETA → cloud, do not
+  block. Wolf adjudicates ambiguity about whether a task qualifies as
+  time-sensitive or whether the expected local latency is reasonable.
+  Cloud provider is the standing rate-card vendor (OpenAI / xAI Grok
+  per Sprint 17 — not Anthropic). Overwatch meters local-vs-cloud
+  routing per persona on the operations dashboard so the lever's
+  realized savings stay visible.
+
 ## Platform & Environment Facts
 
 - **Hermes Agent** is the existing agent platform. It is already connected to
@@ -144,6 +165,13 @@
   wired into Hermes Agent. He will create the remaining bots via BotFather
   during his bootstrap sprint and assign each to its topic.
 - **Hosting** is a VPS with ChatGPT/Codex access for uptime work.
+- **Local-model rig (Sprint 18).** Home rig `hobonomad` joins Russ's
+  Tailscale ring at `hobonomad.taile65287.ts.net`. Docker container
+  `ollama_latest` (image `ollama/ollama:latest`) exposes Ollama on host
+  port `11435` (container `11434`). ~22 GB VRAM available; serves one
+  inference at a time. Standing model for desk use is
+  `qwen3.5:9b-q4_K_M` at 128K context. Other tags are present on the
+  rig but are not part of the desk's standing rail.
 
 ## Open Questions / Deferred Decisions
 
@@ -3638,3 +3666,61 @@ activation (still the gate to live mode).
   Future model-related artifacts (cost lever surfaces, model-usage
   panels, latency budgets) should default to the OpenAI + Grok
   family until the operator mix changes.
+
+## Sprint 18 Decisions
+
+- **One-line summary.** Wired the home-rig local-model cost lever
+  (`qwen3.5:9b-q4_K_M` at `http://hobonomad.taile65287.ts.net:11435`,
+  128K context, one-task-at-a-time) into every persona's Tooling
+  Needs section and into the canonical Guiding Principles / Confirmed
+  Decisions / Platform & Environment Facts surfaces. Pre-bootstrap.
+- **Files edited (13):**
+  - `prompt-context.md` — one new Guiding Principles bullet capturing
+    the endpoint, the 128K context request shape, the time-
+    sensitivity → cloud / non-time-sensitive → local-with-fallback
+    decision rule, and the "Wolf adjudicates ambiguity" clause.
+  - `memory.md` — Confirmed Decisions: new "Local-model cost lever
+    (Sprint 18)" entry. Platform & Environment Facts: new "Local-
+    model rig (Sprint 18)" entry naming `hobonomad`, the Docker
+    container `ollama_latest`, host port 11435, ~22 GB VRAM, and the
+    standing model. Sprint Log: Sprint 18 row.
+  - All 11 persona prompts (`01-Wolf/Wolf.md`, `02-Signal Desk/Signal
+    Desk.md`, `03-Regime Tracker/Regime Tracker.md`, `04-Anomaly
+    Desk/Anomaly Desk.md`, `05-Court Room/Court Room.md`, `06-Tuner
+    Lab/Tuner Lab.md`, `07-Strat Journal/Strat Journal.md`, `08-Idea
+    Man/Idea Man.md`, `09-Data Engineer/Data Engineer.md`, `10-
+    Improvement Desk/Improvement Desk.md`, `11-Overwatch/
+    Overwatch.md`) — identical pointer clause inserted at the top of
+    each persona's "Known at bootstrap" list under Tooling Needs.
+    Wrap width matches the host file's local convention (Data
+    Engineer at ~40, Idea Man at ~50, Improvement Desk at ~55, others
+    at ~72–75).
+- **Speaker variants (two).** Wolf's clause says "**you adjudicate
+  ambiguity**" because Wolf is the speaker. Overwatch's clause adds
+  "**you meter local-vs-cloud routing per persona on the operations
+  dashboard**" because metering is his job. The other nine personas
+  see the third-person form ("Wolf adjudicates ambiguity") with no
+  metering line.
+- **Endpoint discovery.** The standing model is the `qwen3.5:9b-
+  q4_K_M` tag (9.7B params, Q4_K_M quantization, native 262144 ctx).
+  Two other tags exist on the rig (`qwen3.5:9b-q4_K_M-256k` and
+  `qwen3.5:9b`) but are not part of the desk's rail. Other unrelated
+  models (qwen3.6, gemma4, glm-flash, deepseek-r1, gpt-oss, etc.)
+  also live on the rig and are out of scope for this rail.
+- **Why one task at a time.** The home rig has ~22 GB VRAM and the
+  Q4_K_M 9.7B model with 128K context consumes most of it. Ollama
+  itself will queue inbound requests, but the decision rule
+  delegates "wait vs. fall back" to the caller so a long queue does
+  not silently block downstream personas.
+- **Why never a blocker.** The lever is a cost optimization, not a
+  capability. Trade decisions can not be made dependent on local
+  availability — the moment a sim → live cycle or any time-sensitive
+  surface routes through local-only, the rig becomes a critical
+  dependency and a single Tailscale outage or VRAM contention event
+  freezes the desk. Cloud rate-card fallback preserves the lever as
+  best-effort.
+- **No contract changes; no classifier bump; no skill changes.** The
+  rail is a routing-layer concern that lives at the prompt /
+  decision-rule layer. Mnemosyne banks are untouched. The `wolf-
+  memory` skill is untouched. The `instrument-scope-classifier`
+  artifact is untouched.

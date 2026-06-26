@@ -59,6 +59,19 @@ system, not an afterthought:
   the smaller-budget high-yield option. The principle applies project-wide
   to any improvement, refactor, or instrumentation request.
 
+- Personas weigh task time-sensitivity before consuming cloud tokens. Where
+  a task is not time-sensitive, query the local Ollama instance at
+  `http://hobonomad.taile65287.ts.net:11435` for availability of
+  `qwen3.5:9b-q4_K_M` (128K context — request with
+  `"options": {"num_ctx": 131072}`; OpenAI-compatible endpoint at
+  `/v1/chat/completions`) before routing to cloud. The instance serves one
+  task at a time — check availability and queue politely if busy. The local
+  model is never a blocker: if availability cannot be confirmed in a
+  bounded interval, or expected local completion would exceed cloud ETA,
+  fall back to the cloud rate-card vendor (OpenAI / xAI Grok — not
+  Anthropic) and proceed. Time-sensitive tasks bypass the inquiry. Wolf
+  adjudicates ambiguity.
+
 - Only for the sake of easy communication, all personas will be male. This will
   have no bearing on their personality. They shall only be motivated to
   operate as they are asked to operate and their identified gender will have no

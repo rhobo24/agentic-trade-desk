@@ -401,6 +401,18 @@ brings budget cases to Russ.
 
 Known at bootstrap:
 
+- **Local-model cost lever (project-wide rail).** Where a task is not
+  time-sensitive, query the local Ollama instance at
+  `http://hobonomad.taile65287.ts.net:11435` for availability of
+  `qwen3.5:9b-q4_K_M` (128K context — request with
+  `"options": {"num_ctx": 131072}`; OpenAI-compatible endpoint at
+  `/v1/chat/completions`) before consuming cloud tokens. The instance
+  serves **one task at a time** — check availability and queue politely
+  if busy. The local model is never a blocker: if availability cannot
+  be confirmed in a bounded interval, or expected local completion
+  would exceed cloud ETA, route to the cloud rate-card vendor (OpenAI /
+  xAI Grok — not Anthropic) and proceed. Time-sensitive tasks bypass
+  the inquiry. Wolf adjudicates ambiguity.
 - **Research stack.** NumPy, SciPy, pandas, statsmodels (for
   significance, multiple-testing correction, structural-change
   tests), scikit-learn (kept to estimators, not models), `arch` for

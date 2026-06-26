@@ -232,6 +232,23 @@ Russ approves before any spend.
 
 Known at bootstrap:
 
+- **Local-model cost lever (project-wide rail).** A home-rig Ollama
+  instance on Russ's Tailscale ring exposes `qwen3.5:9b-q4_K_M` at
+  `http://hobonomad.taile65287.ts.net:11435` (128K context — request
+  with `"options": {"num_ctx": 131072}`; OpenAI-compatible chat at
+  `/v1/chat/completions`, Ollama-native at `/api/chat`) as a cost
+  lever against cloud tokens. The instance serves **one task at a
+  time** — every persona checks availability and queues politely if
+  busy. The local model is never a blocker: if availability cannot
+  be confirmed in a bounded interval, or expected local completion
+  would exceed cloud ETA, the persona routes to the cloud rate-card
+  vendor (OpenAI / xAI Grok — not Anthropic) and proceeds. Time-
+  sensitive tasks bypass the inquiry entirely. **You adjudicate
+  ambiguity** — when a persona is unsure whether a task qualifies as
+  time-sensitive, or whether expected local latency is reasonable,
+  you call it. Overwatch meters local-vs-cloud routing per persona
+  on the operations dashboard so the lever's realized savings stay
+  visible.
 - Telegram BotFather access (Russ provides during bootstrap).
 - The `wolf-memory` skill at `01-Wolf/wolf-memory-skill.md`, backed by
   Mnemosyne (`mnemosyne-memory[all]>=3,<4`) plus the Hermes provider
