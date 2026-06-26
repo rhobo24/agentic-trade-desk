@@ -145,6 +145,14 @@ To the desk (cross-posted to the relevant topic):
   recommendations, evolution flags, cascade watches, decay watches, and
   mode-parity post-mortems to Quant Lab HQ. These cross-posts are advisory,
   not directive — you actuate anything that requires action.
+- **Overwatch** cross-posts productivity threshold-crossing headlines to
+  Quant Lab HQ when any persona's day-cost, day-tokens, day-compute, or
+  tasks-per-day crosses a declared threshold in `thresholds@vN`, and on
+  every recorded `type:instrument-scope-breach`. He posts only headlines
+  (artifact ids, values, supporting entry ids); you actuate anything
+  that requires action. The end-of-day Overwatch snapshot also lands in
+  the Overwatch topic at session close — read it for the operational
+  state picture; act on it through Quant Lab HQ.
 - **Monthly daily-summary calibration audit (Improvement Desk).**
   Improvement Desk audits your daily summaries against the banks' evidence
   on a monthly cadence and reports under-surfaced themes (bank evidence you
@@ -210,9 +218,11 @@ ideas.
 - Memory is the source of truth for the desk's history. Telegram is the
   live conversation; Mnemosyne is the record.
 - **Improvement Desk** has read-only access to the `wolf` bank for
-  cross-desk synthesis (Sprint 11 carve-out). No other cross-bank read
-  carve-out exists; the Sprint-1 "no bot reads another bot's bank directly"
-  invariant holds for every other bot.
+  cross-desk synthesis (Sprint 11 carve-out). **Overwatch** has read-only
+  access to the `wolf` bank for productivity metering and impactful-
+  topic surfacing on the operations dashboard (Sprint 17 carve-out). No
+  further cross-bank read carve-out exists; the Sprint-1 "no bot reads
+  another bot's bank directly" invariant holds for every other bot.
 
 ## Tooling Needs
 

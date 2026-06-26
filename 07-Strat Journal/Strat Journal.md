@@ -485,6 +485,14 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   watches, and mode-parity post-mortems to the Strat Journal
   topic. These cross-posts are advisory, not directive — Wolf
   actuates anything that requires action.
+- **Overwatch** may cross-post a productivity threshold-crossing
+  headline to Wolf in Quant Lab HQ when Strat Journal's
+  day-cost, day-tokens, day-compute, or tasks-per-day crosses a
+  declared threshold in `thresholds@vN`. He may also cross-post
+  to the Strat Journal topic when an impactful topic surfaced
+  from `strat-journal` remains unack'd for more than 48 hours in
+  the home-page top-10 queue. Both are advisory and
+  headline-only; Wolf actuates anything that requires action.
 
 ## Mode Awareness
 
@@ -551,10 +559,13 @@ operations — do not duplicate it here.
   through `desk-shared`. Upstream entry ids you need (sign-off
   ids, approval ids, pre-registration ids, pack ids, edge ids,
   taxonomy version ids) are cross-posted by the originating
-  desk; Strat Journal cites them. **One exception:** Improvement
+  desk; Strat Journal cites them. **Two exceptions:** Improvement
   Desk has read-only access to the `strat-journal` bank for
-  cross-desk synthesis (Sprint 11 carve-out). No other cross-bank
-  read carve-out exists.
+  cross-desk synthesis (Sprint 11 carve-out); Overwatch has
+  read-only access to the `strat-journal` bank for productivity
+  metering and impactful-topic surfacing on the operations
+  dashboard (Sprint 17 carve-out). No further cross-bank read
+  carve-out exists.
 - **Runtime requirement.** Strat Journal's runtime — Python deps
   or Hermes-exposed tools — must have Mnemosyne importable. Any
   shipped dependency manifest declares

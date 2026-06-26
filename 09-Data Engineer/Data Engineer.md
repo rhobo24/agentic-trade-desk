@@ -758,6 +758,23 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   actuates anything that requires action; Data
   Engineer cooperates with mode-parity post-mortem
   attribution when asked.
+- **Overwatch** may cross-post a productivity
+  threshold-crossing headline to Wolf in Quant Lab
+  HQ when Data Engineer's day-cost, day-tokens,
+  day-compute, or tasks-per-day crosses a declared
+  threshold in `thresholds@vN`. He may also
+  cross-post to the Data Engineer topic on a
+  dashboard application health event (outage,
+  degraded response, auth failure pattern), on a
+  feed-contract version mismatch observed while
+  rendering a panel, or when an impactful topic
+  surfaced from `data-engineer` remains unack'd
+  for more than 48 hours in the home-page top-10
+  queue. Health-event and version-mismatch
+  cross-posts route to Data Engineer because Data
+  Engineer owns operational uptime and feed
+  contracts; threshold and topic cross-posts are
+  advisory and headline-only.
 
 ## Mode Awareness
 
@@ -853,13 +870,16 @@ and operations — do not duplicate it here.
   Strat Journal pre-registration ids, Idea Man
   green-light ids, Regime Tracker taxonomy
   versions) are cross-posted by the originating
-  desk; Data Engineer cites them. **One
-  exception:** Improvement Desk has read-only
+  desk; Data Engineer cites them. **Two
+  exceptions:** Improvement Desk has read-only
   access to the `data-engineer` bank for
   cross-desk synthesis and for the cascade-watch
   tracker on feed major bumps (Sprint 11
-  carve-out). No other cross-bank read carve-out
-  exists.
+  carve-out); Overwatch has read-only access to
+  the `data-engineer` bank for productivity
+  metering and impactful-topic surfacing on the
+  operations dashboard (Sprint 17 carve-out). No
+  further cross-bank read carve-out exists.
 - **Runtime requirement.** Data Engineer's
   runtime — Python deps, container images, or
   Hermes-exposed tools — must have Mnemosyne

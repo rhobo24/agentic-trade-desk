@@ -36,7 +36,7 @@ Before any bot is created, provision the desk's shared memory via the
 4. Create the desk's banks (idempotent — must not error on re-run):
    `wolf`, `signal-desk`, `regime-tracker`, `anomaly-desk`, `court-room`,
    `tuner-lab`, `strat-journal`, `idea-man`, `data-engineer`,
-   `improvement-desk`, `desk-shared`.
+   `improvement-desk`, `overwatch`, `desk-shared`.
 5. Round-trip a verification `remember()`/`recall()` against the `wolf`
    bank. If it fails, halt and escalate to Russ before creating any bot.
 
@@ -45,7 +45,7 @@ v<version>, data_dir=<path>, banks=[…]`.
 
 ## Roster
 
-Create these nine bots, in this order, with these exact topic names:
+Create these ten bots, in this order, with these exact topic names:
 
 | #  | Bot Name         | Topic Name       |
 |----|------------------|------------------|
@@ -58,6 +58,7 @@ Create these nine bots, in this order, with these exact topic names:
 | 8  | Idea Man         | Idea Man         |
 | 9  | Data Engineer    | Data Engineer    |
 | 10 | Improvement Desk | Improvement Desk |
+| 11 | Overwatch        | Overwatch        |
 
 ## Per-Bot Procedure
 
@@ -111,7 +112,7 @@ Create these nine bots, in this order, with these exact topic names:
 
 ## Post-Bootstrap
 
-When all nine bots are created, registered, and verified:
+When all ten bots are created, registered, and verified:
 
 1. Post the **pinned roster** in Quant Lab HQ:
 
@@ -127,6 +128,7 @@ When all nine bots are created, registered, and verified:
    8.  Idea Man         — Idea Man
    9.  Data Engineer    — Data Engineer
    10. Improvement Desk — Improvement Desk
+   11. Overwatch        — Overwatch
    ```
 
    Pin the message.

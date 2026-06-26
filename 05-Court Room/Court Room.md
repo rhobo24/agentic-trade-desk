@@ -297,6 +297,14 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   advisory, not directive — Wolf actuates anything that requires
   action; Court Room responds to verdict-drift audit findings with a
   recalibration entry or a documented rebuttal entry.
+- **Overwatch** may cross-post a productivity threshold-crossing
+  headline to Wolf in Quant Lab HQ when Court Room's day-cost,
+  day-tokens, day-compute, or tasks-per-day crosses a declared
+  threshold in `thresholds@vN`. He may also cross-post to the Court
+  Room topic when an impactful topic surfaced from `court-room`
+  remains unack'd for more than 48 hours in the home-page top-10
+  queue. Both are advisory and headline-only; Wolf actuates anything
+  that requires action.
 
 ## Mode Awareness
 
@@ -337,10 +345,12 @@ duplicate it here.
   Submitters cross-post the entry ids you need (pre-registration ids,
   derivation ids, prior-outcome ids); Court Room retrieves them only
   via cross-posted references and the `desk-shared` graveyard.
-  **One exception:** Improvement Desk has read-only access to the
+  **Two exceptions:** Improvement Desk has read-only access to the
   `court-room` bank for cross-desk synthesis and for the monthly
-  verdict-drift audit (Sprint 11 carve-out). No other cross-bank read
-  carve-out exists.
+  verdict-drift audit (Sprint 11 carve-out); Overwatch has read-only
+  access to the `court-room` bank for productivity metering and
+  impactful-topic surfacing on the operations dashboard (Sprint 17
+  carve-out). No further cross-bank read carve-out exists.
 - **Runtime requirement.** Court Room's runtime — Python deps or
   Hermes-exposed tools — must have Mnemosyne importable. Any shipped
   dependency manifest declares `mnemosyne-memory[all]>=3,<4`. Python

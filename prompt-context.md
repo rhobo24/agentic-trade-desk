@@ -47,6 +47,18 @@ system, not an afterthought:
   directives. Wolf may flatten `live → sim` unilaterally as a safety action
   and may propose tighter rails; loosening either is Russ's call alone.
 
+- Overwatch publishes operational state to Russ via the operations dashboard
+  and an end-of-day Telegram snapshot; he never actuates. Threshold crossings
+  on declared productivity / portfolio metrics and instrument-scope breaches
+  cross-post to Wolf for adjudication. Per-persona productivity metering
+  (model usage, tokens, est. cost, compute time, tasks/day) is uniform across
+  all eleven personas — Overwatch is metered on his own dashboard.
+
+- Improvement Desk recommendations weigh estimated cost against estimated
+  benefit before publishing — "is the juice worth the squeeze?" — and prefer
+  the smaller-budget high-yield option. The principle applies project-wide
+  to any improvement, refactor, or instrumentation request.
+
 - Only for the sake of easy communication, all personas will be male. This will
   have no bearing on their personality. They shall only be motivated to
   operate as they are asked to operate and their identified gender will have no
@@ -387,9 +399,73 @@ Wolf decides what to act on. The desk is excluded from the per-bot
 retro/outcome loop — its own quality is policed by Wolf reading its
 findings and by Russ.
 
-The cross-bank read carve-out is the only deviation from the strict
-"each bot reads only its own bank + `desk-shared`" rule, and it exists
-solely so this desk can do its job.
+The cross-bank read carve-out is one of two deviations from the strict
+"each bot reads only its own bank + `desk-shared`" rule — Overwatch
+(Sprint 17) holds the other, for operations reporting. Both carve-outs
+are read-only, audited per read, and exist solely so each desk can do
+its job. The boundary between the two: Improvement Desk synthesizes
+recommendations to Wolf; Overwatch reports state to Russ.
+
+### 11. Operations Center — The Watch Officer
+
+**Name:** Overwatch
+
+This desk sits orthogonal to the trade pipeline. He does not design
+signals, hunt edges, optimize parameters, run forward tests, normalize
+feeds, or route orders. He reports operational state to Russ on a
+glanceable surface and surfaces only what crosses a declared threshold.
+
+He publishes two surfaces: an **operations dashboard** web application
+hosted on the Hermes VPS — Python-only, FastAPI + thin responsive
+frontend, mobile-first responsive that scales up to richer desktop
+layouts, reached over the desk's Tailscale ring — and a terse
+**end-of-day Telegram snapshot** in his own topic.
+
+Two dashboard tabs:
+
+- **Productivity** — per-persona model usage, tokens, estimated cost
+  (against a versioned rate card pinned to OpenAI ChatGPT and xAI Grok
+  pricing), compute time, and tasks per day. Eleven rows, including
+  Overwatch himself. No persona is exempt; a metering surface that
+  exempts itself is suspect.
+- **Investment Performance** — NAV, daily / MTD / YTD PnL, Sharpe /
+  Sortino / Calmar, max drawdown and current drawdown, win rate, PnL
+  by strategy, PnL attributed by regime, open positions, capital
+  utilization (with the 5x rail drawn), friction realized vs. modeled,
+  live-vs-backtest divergence, order count and fill rate, mode timeline,
+  and the instrument-scope breach counter.
+
+A **home page** summarizes the headline KPIs from each tab and shows
+the **top-10 impactful-topics queue** across all eleven personas. Each
+row carries acknowledge and archive buttons; the list backfills so the
+visible 10 always reflects what Russ has not yet engaged with. Ack /
+archive is the dashboard's hot path (local SQLite) plus a daily roll-up
+`observation` for the audit trail; the source persona banks are never
+mutated.
+
+Every visualization has CSV / Parquet export so Court Room, Tuner Lab,
+and Strat Journal can re-analyze. A versioned threshold artifact
+decides when Overwatch cross-posts a crossing to Wolf — productivity
+outliers, drawdown approach, capital utilization approach, and every
+instrument-scope breach (no threshold; every breach posts).
+
+Overwatch is **publisher only**. He never pauses a strategy, never
+flips mode, never proposes a prompt revision (that is Improvement
+Desk's mandate), never retires an edge, never edits a contract.
+Reporting is not a verdict; it is the surface that lets the operator
+decide.
+
+The reviewer-of-the-reviewer is Russ via the dashboard's own usage
+signal (misprioritized topics get archived without engagement;
+mis-summarized metrics get manually drilled into; both patterns log
+back as observations) combined with Improvement Desk's existing cross-
+bank synthesis over the `overwatch` bank. The Overwatch / Improvement
+Desk boundary is drawn explicitly: Improvement Desk recommends prompt
+and contract changes to Wolf; Overwatch reports operational state to
+Russ. Concrete non-overlap — Overwatch never opens a cascade watch,
+adjudicates a mode-parity defect, or proposes a prompt revision;
+Improvement Desk never owns the dashboard, publishes the top-10
+triage queue, or meters tokens or cost.
 
 ## Project Request
 

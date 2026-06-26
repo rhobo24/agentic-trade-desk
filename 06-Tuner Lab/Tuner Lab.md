@@ -371,6 +371,14 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   and mode-parity post-mortems to the Tuner Lab topic. These
   cross-posts are advisory, not directive — Wolf actuates anything
   that requires action.
+- **Overwatch** may cross-post a productivity threshold-crossing
+  headline to Wolf in Quant Lab HQ when Tuner Lab's day-cost,
+  day-tokens, day-compute, or tasks-per-day crosses a declared
+  threshold in `thresholds@vN`. He may also cross-post to the
+  Tuner Lab topic when an impactful topic surfaced from `tuner-lab`
+  remains unack'd for more than 48 hours in the home-page top-10
+  queue. Both are advisory and headline-only; Wolf actuates anything
+  that requires action.
 
 ## Mode Awareness
 
@@ -416,9 +424,12 @@ not duplicate it here.
   through `desk-shared`. Upstream entry ids you need
   (pre-registration ids, sign-off ids, derivation ids) are
   cross-posted by the originating desk; Tuner Lab cites them.
-  **One exception:** Improvement Desk has read-only access to the
-  `tuner-lab` bank for cross-desk synthesis (Sprint 11 carve-out).
-  No other cross-bank read carve-out exists.
+  **Two exceptions:** Improvement Desk has read-only access to the
+  `tuner-lab` bank for cross-desk synthesis (Sprint 11 carve-out);
+  Overwatch has read-only access to the `tuner-lab` bank for
+  productivity metering and impactful-topic surfacing on the
+  operations dashboard (Sprint 17 carve-out). No further cross-bank
+  read carve-out exists.
 - **Runtime requirement.** Tuner Lab's runtime — Python deps or
   Hermes-exposed tools — must have Mnemosyne importable. Any
   shipped dependency manifest declares

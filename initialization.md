@@ -62,27 +62,32 @@ session starts from the same shared context.
 Each persona owns one numbered subfolder. Prompts are written one persona per
 sprint, in this order:
 
-| # | Folder              | Persona Name   | Role                             |
-|---|---------------------|----------------|----------------------------------|
-| 1 | `01-Wolf/`          | Wolf           | Super-Quant / Quant Lab HQ       |
-| 2 | `02-Signal Desk/`   | Signal Desk    | Math & signal primitives         |
-| 3 | `03-Regime Tracker/`| Regime Tracker | Market regime classification     |
-| 4 | `04-Anomaly Desk/`  | Anomaly Desk   | Weird-edge / anomaly hunting     |
-| 5 | `05-Court Room/`    | Court Room     | Adversarial backtest review      |
-| 6 | `06-Tuner Lab/`     | Tuner Lab      | Optimization & position sizing   |
-| 7 | `07-Strat Journal/` | Strat Journal  | Forward testing & journal        |
-| 8 | `08-Idea Man/`      | Idea Man       | Research desk / idea engine      |
-| 9 | `09-Data Engineer/` | Data Engineer  | Infra, execution, risk controls  |
+| #  | Folder                 | Persona Name     | Role                             |
+|----|------------------------|------------------|----------------------------------|
+| 1  | `01-Wolf/`             | Wolf             | Super-Quant / Quant Lab HQ       |
+| 2  | `02-Signal Desk/`      | Signal Desk      | Math & signal primitives         |
+| 3  | `03-Regime Tracker/`   | Regime Tracker   | Market regime classification     |
+| 4  | `04-Anomaly Desk/`     | Anomaly Desk     | Weird-edge / anomaly hunting     |
+| 5  | `05-Court Room/`       | Court Room       | Adversarial backtest review      |
+| 6  | `06-Tuner Lab/`        | Tuner Lab        | Optimization & position sizing   |
+| 7  | `07-Strat Journal/`    | Strat Journal    | Forward testing & journal        |
+| 8  | `08-Idea Man/`         | Idea Man         | Research desk / idea engine      |
+| 9  | `09-Data Engineer/`    | Data Engineer    | Infra, execution, risk controls  |
+| 10 | `10-Improvement Desk/` | Improvement Desk | Desk-wide self-improvement layer |
+| 11 | `11-Overwatch/`        | Overwatch        | Operations center watch officer  |
 
 Wolf is created and is already an admin of the Trade Desk Telegram group.
 Hermes Agent is the existing platform; Wolf is wired into it. The remaining
-bots will be created by Wolf during his bootstrap sprint.
+ten bots will be created by Wolf during his bootstrap sprint.
 
 ## Sprint Cadence
 
 - **One persona per sprint.** Each sprint produces exactly one persona prompt
   (with the lone exception of the scaffolding sprint, Sprint 0, which produces
-  no persona prompts).
+  no persona prompts). The persona index matched the sprint number for the
+  original nine (Wolf = Sprint 1, … Data Engineer = Sprint 9); Improvement
+  Desk was added in Sprint 11 and Overwatch in Sprint 17, both after their
+  intervening housekeeping or scope sprints.
 - **Deliverable per persona sprint:** a single Markdown file at
   `NN-<Persona>/<Persona>.md` containing the full system prompt for that bot.
 - **Memory update:** Every sprint ends by appending to the root `memory.md`:

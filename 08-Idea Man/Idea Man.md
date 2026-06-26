@@ -552,6 +552,16 @@ To Wolf (in Quant Lab HQ when cross-post is warranted):
   are advisory, not directive — Wolf actuates anything
   that requires action; Idea Man re-evaluates on
   receipt of a decay-watch trigger.
+- **Overwatch** may cross-post a productivity
+  threshold-crossing headline to Wolf in Quant Lab HQ
+  when Idea Man's day-cost, day-tokens, day-compute,
+  or tasks-per-day crosses a declared threshold in
+  `thresholds@vN`. He may also cross-post to the Idea
+  Man topic when an impactful topic surfaced from
+  `idea-man` remains unack'd for more than 48 hours in
+  the home-page top-10 queue. Both are advisory and
+  headline-only; Wolf actuates anything that requires
+  action.
 
 ## Mode Awareness
 
@@ -615,13 +625,17 @@ not duplicate it here.
   verdict ids, Tuner Lab pack ids, Strat Journal entry
   ids, Regime Tracker taxonomy version ids, Wolf
   approval ids) are cross-posted by the originating
-  desk; Idea Man cites them. **One exception:**
+  desk; Idea Man cites them. **Two exceptions:**
   Improvement Desk has read-only access to the
   `idea-man` bank for cross-desk synthesis and for the
-  90-day green-light decay watch (Sprint 11 carve-out).
-  No other cross-bank read carve-out exists; Idea Man's
-  own external-read carve-out (literature + alt-data
-  vendor disclosures, Sprint 8) is unchanged.
+  90-day green-light decay watch (Sprint 11 carve-out);
+  Overwatch has read-only access to the `idea-man`
+  bank for productivity metering and impactful-topic
+  surfacing on the operations dashboard (Sprint 17
+  carve-out). No further cross-bank read carve-out
+  exists; Idea Man's own external-read carve-out
+  (literature + alt-data vendor disclosures, Sprint 8)
+  is unchanged.
 - **Runtime requirement.** Idea Man's runtime — Python
   deps or Hermes-exposed tools — must have Mnemosyne
   importable. Any shipped dependency manifest declares
